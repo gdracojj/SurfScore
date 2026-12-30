@@ -2,37 +2,13 @@
 
 import json
 import logging
-import os
 from typing import Any
 
-import mysql.connector
-from mysql.connector.connection import MySQLConnection
-
 from codigo.coleta.metadados_execucao import MetadadosExecucao
+from codigo.utilitarios.conexao_mysql import abrir_conexao_mysql
 
 # Configura um registrador sem expor parâmetros nem credenciais da conexão.
 registrador = logging.getLogger(__name__)
-
-
-# Abre uma conexão MySQL usando somente credenciais fornecidas pelo ambiente.
-def abrir_conexao_mysql() -> MySQLConnection:
-    # Lê credenciais privadas e valores locais padrão para host, porta e banco.
-    usuario = os.getenv("MYSQL_USER")
-    senha = os.getenv("MYSQL_PASSWORD")
-
-    # Impede abrir uma conexão sem credenciais configuradas explicitamente.
-    if not usuario or not senha:
-        raise ValueError("Defina MYSQL_USER e MYSQL_PASSWORD no ambiente")
-
-    # Abre a conexão com o banco configurado sem inserir segredos no código.
-    return mysql.connector.connect(
-        host=os.getenv("MYSQL_HOST", "127.0.0.1"),
-        port=int(os.getenv("MYSQL_PORT", "3306")),
-        database=os.getenv("MYSQL_DATABASE", "waveview"),
-        user=usuario,
-        password=senha,
-    )
-
 
 # Persiste o estado inicial antes de iniciar as chamadas às APIs.
 def registrar_inicio_execucao(metadados: MetadadosExecucao) -> None:
