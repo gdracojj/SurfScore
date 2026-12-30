@@ -31,6 +31,12 @@ Preserva cada resposta original em JSON. Cada registro identifica praia, execuç
 
 Expande séries horárias em registros tabulares; padroniza horários em UTC e unidades; preserva ausências como `NULL`; valida tipos; e registra inconsistências. Sua unicidade é uma praia, um horário previsto e uma execução.
 
+Quando uma variável horária vier ausente ou nula, a transformação mantém `NULL` na coluna correspondente. Não interpola nem substitui valores ausentes por zero. Para variáveis adicionais, mantém a chave de origem no JSON e representa valores ausentes como `null`.
+
+A validação da camada Tratada verifica timestamps, tipos numéricos e limites físicos gerais: medidas de altura e período não podem ser negativas, e direções devem ficar entre 0° e 360°. As inconsistências são devolvidas com índice da linha, campo, valor e motivo; a validação não corrige nem descarta os dados.
+
+A unicidade da previsão segue o grão `(id_ponto, previsto_em, id_execucao_previsao)`. Repetições com conteúdo idêntico são reduzidas a uma linha; se a mesma chave tiver valores conflitantes, a transformação falha para impedir uma escolha silenciosa.
+
 ### Analítica (equivalente à camada Gold)
 
 Consolida por praia, horário previsto e execução, preservando versões históricas. Pode expor indicadores e agregações sem aplicar limites de surfe ainda não aprovados. O Surf Score só será calculado depois da definição aprovada dos pesos, limites e tratamento de dados ausentes.
@@ -70,9 +76,3 @@ testes/           testes automatizados
 cadernos/         exploração e prototipação
 documentacao/     arquitetura, modelo relacional, fontes, padrões, decisões e roadmap
 ```
-
-A transformação converte horários da API para UTC e solicita as medidas marinhas em unidades métricas, preservando esses padrões na camada Tratada.
-
-Quando uma variável horária vier ausente ou nula, a transformação mantém `NULL` na coluna correspondente. Não interpola nem substitui valores ausentes por zero. Para variáveis adicionais, mantém a chave de origem no JSON e representa valores ausentes como `null`.
-
-A validação da camada Tratada verifica timestamps, tipos numéricos e limites físicos gerais: medidas de altura e período não podem ser negativas, e direções devem ficar entre 0° e 360°. As inconsistências são devolvidas com índice da linha, campo, valor e motivo; a validação não corrige nem descarta os dados.
