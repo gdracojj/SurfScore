@@ -6,6 +6,8 @@ from typing import Any
 
 import requests
 
+from codigo.coleta.cliente_http import extrair_payload_http
+
 # Define o endpoint oficial usado para buscar as previsões marinhas.
 URL_API_MARINHA = "https://marine-api.open-meteo.com/v1/marine"
 
@@ -35,6 +37,7 @@ def montar_parametros_requisicao(latitude: float, longitude: float) -> dict[str,
         "latitude": latitude,
         "longitude": longitude,
         "hourly": ",".join(VARIAVEIS_HORARIAS_MARINHAS),
+        "length_unit": "metric",
         "timezone": "GMT",
         "timeformat": "iso8601",
         "cell_selection": "sea",
@@ -72,7 +75,7 @@ def consultar_previsao_maritima(
                 params=parametros,
                 timeout=(tempo_limite_conexao, tempo_limite_leitura),
             )
-            payload = resposta.json()
+            payload = extrair_payload_http(resposta)
             coletado_em = datetime.now(timezone.utc).replace(tzinfo=None)
             respostas.append((tentativa, resposta.status_code, coletado_em, payload))
         except requests.RequestException:

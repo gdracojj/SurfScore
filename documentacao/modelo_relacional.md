@@ -115,7 +115,7 @@ erDiagram
 | `numero_tentativa` | `SMALLINT UNSIGNED` | Não | Número da tentativa HTTP dentro da rodada |
 | `coletado_em` | `DATETIME(3)` | Não | UTC |
 | `status_http` | `SMALLINT UNSIGNED` | Não | Entre 100 e 599 |
-| `resposta_original_json` | `JSON` | Não | Resposta original da API Marinha |
+| `resposta_original_json` | `JSON` | Não | Payload JSON original; corpo não JSON fica em envelope textual com tipo de conteúdo |
 
 Restrição única: `(id_execucao_previsao, id_ponto, numero_tentativa)`. Reprocessar uma rodada não duplica nem substitui a resposta já gravada para aquela tentativa.
 
@@ -131,7 +131,7 @@ Falhas sem resposta HTTP são registradas no controle da execução. Respostas H
 | `numero_tentativa` | `SMALLINT UNSIGNED` | Não | Número da tentativa HTTP dentro da rodada |
 | `coletado_em` | `DATETIME(3)` | Não | UTC |
 | `status_http` | `SMALLINT UNSIGNED` | Não | Entre 100 e 599 |
-| `resposta_original_json` | `JSON` | Não | Resposta original da API Meteorológica |
+| `resposta_original_json` | `JSON` | Não | Payload JSON original; corpo não JSON fica em envelope textual com tipo de conteúdo |
 
 Restrição única: `(id_execucao_previsao, id_ponto, numero_tentativa)`. Reprocessar uma rodada não duplica nem substitui a resposta meteorológica gravada para aquela tentativa.
 
