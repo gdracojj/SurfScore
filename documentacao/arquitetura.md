@@ -70,3 +70,5 @@ testes/           testes automatizados
 cadernos/         exploração e prototipação
 documentacao/     arquitetura, modelo relacional, fontes, padrões, decisões e roadmap
 ```
+
+A transformação converte horários da API para UTC e solicita as medidas marinhas em unidades métricas, preservando esses padrões na camada Tratada.
