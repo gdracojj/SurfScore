@@ -39,16 +39,13 @@ def montar_parametros_requisicao(latitude: float, longitude: float) -> dict[str,
     }
 
 
-# Consulta um ponto e devolve o corpo JSON sem transformar suas chaves originais.
-def consultar_previsao_maritima(latitude: float, longitude: float) -> dict[str, Any]:
+# Consulta um ponto e devolve o status HTTP junto ao JSON original da API.
+def consultar_previsao_maritima(latitude: float, longitude: float) -> tuple[int, dict[str, Any]]:
     # Monta a consulta a partir das coordenadas cadastradas para o ponto.
     parametros = montar_parametros_requisicao(latitude, longitude)
 
     # Executa a chamada com limites para conexão e leitura da resposta.
     resposta = requests.get(URL_API_MARINHA, params=parametros, timeout=(5, 30))
 
-    # Interrompe a consulta quando o servidor devolve um status HTTP de erro.
-    resposta.raise_for_status()
-
-    # Preserva a estrutura JSON da API para as etapas seguintes do pipeline.
-    return resposta.json()
+    # Devolve o status e preserva as chaves originais do JSON para a camada Bruta.
+    return resposta.status_code, resposta.json()
