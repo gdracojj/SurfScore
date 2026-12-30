@@ -22,7 +22,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 ## Fase 03 — Modelagem do banco MySQL
 
 - [x] Tarefa 12 — Definir a criação idempotente do banco MySQL `waveview`.
-- [ ] Tarefas 13–20 — Criar tabelas, chaves, índices, restrições e documentação relacional. Aprovado: nomes internos em português, camadas lógicas com prefixos `bruto_`, `tratado_` e `analitico_`, JSON para variáveis marinhas extras, colunas meteorológicas anuláveis na tabela tratada e uma UUID compartilhada por rodada do pipeline.
+- [x] Tarefa 13 — Criar a tabela `tratado_dimensao_ponto` para cadastrar as praias monitoradas.
+- [ ] Tarefas 14–20 — Criar as tabelas de execução, respostas brutas e previsões tratadas; definir chaves, índices, restrições e documentar o modelo relacional. Permanecem válidas as decisões aprovadas de nomes em português, camadas lógicas, JSON para variáveis marinhas extras, colunas meteorológicas anuláveis e uma UUID compartilhada por rodada do pipeline.
 
 ## Fase 04 — Coleta
 
