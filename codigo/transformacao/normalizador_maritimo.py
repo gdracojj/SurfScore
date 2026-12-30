@@ -78,3 +78,5 @@ def converter_para_colunas_internas(quadro: pd.DataFrame) -> pd.DataFrame:
 
     # Devolve todas as medidas tipadas com nomes internos em português.
     return resultado.rename(columns=MAPEAMENTO_VARIAVEIS)
+
+
