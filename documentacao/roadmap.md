@@ -49,7 +49,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 31 — Ler respostas HTTP bem-sucedidas da camada Bruta e desserializar seus JSONs.
 - [x] Tarefa 32 — Alinhar séries horárias em uma linha por timestamp usando Pandas.
 - [x] Tarefa 33 — Mapear variáveis principais para colunas portuguesas e agrupar variáveis extras em JSON.
-- [ ] Tarefas 34–39 — Padronizar horários e unidades, tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
+- [x] Tarefa 34 — Padronizar timestamps em UTC e solicitar unidades métricas à API Marinha.
+- [ ] Tarefas 35–39 — Tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
 
 ## Fase 06 — Integração meteorológica
 
