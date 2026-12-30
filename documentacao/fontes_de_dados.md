@@ -1,6 +1,6 @@
 # Fontes de dados
 
-Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As colunas internas do WaveView usam nomes em português. As respostas Brutas permanecem exatamente como foram recebidas.
+Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As colunas internas do SurfScore usam nomes em português. As respostas Brutas permanecem exatamente como foram recebidas.
 
 ## API Marinha da Open-Meteo
 
@@ -41,11 +41,11 @@ Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As 
 | `temperature_2m` | `temperatura_2m_c` | °C | Temperatura a 2 m |
 | `precipitation` | `precipitacao_mm` | mm | Acumulado da hora anterior |
 
-Os padrões da API são km/h, °C e mm. O cliente deve enviar esses parâmetros de unidade explicitamente e conferir `hourly_units` na resposta. A disponibilidade pode variar conforme o modelo consultado.
+Os padrões da API são km/h, °C e mm. O cliente envia esses parâmetros de unidade explicitamente e confere `hourly_units` na resposta. A disponibilidade pode variar conforme o modelo consultado.
 
 ## Parâmetros meteorológicos da coleta
 
-O cliente solicita `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m` e `precipitation` em `hourly`, com `timezone=GMT`, timestamps ISO 8601, temperatura em Celsius, vento em km/h e precipitação em mm. A seleção de célula usa `cell_selection=sea` para acompanhar a referência oceânica usada na coleta marinha. A seleção automática de modelos da Open-Meteo pode combinar modelos e resoluções diferentes. A resposta informa coordenadas efetivas, elevação, fuso, deslocamento UTC e `hourly_units`; o payload bruto preserva esses metadados. O parâmetro `models` é omitido para usar a seleção automática padrão (Best Match), que pode combinar modelos e resoluções diferentes. O JSON genérico não identifica necessariamente cada modelo componente. O WaveView registra a política automática padrão e não atribui um modelo efetivo que a API não informou.
+O cliente solicita `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m` e `precipitation` em `hourly`, com `timezone=GMT`, timestamps ISO 8601, temperatura em Celsius, vento em km/h e precipitação em mm. A seleção de célula usa `cell_selection=sea` para acompanhar a referência oceânica usada na coleta marinha. O parâmetro `models` é omitido para usar a seleção automática padrão (Best Match), que pode combinar modelos e resoluções diferentes. A resposta informa coordenadas efetivas, elevação, fuso, deslocamento UTC e `hourly_units`; o payload bruto preserva esses metadados. O JSON genérico não identifica necessariamente cada modelo componente. O SurfScore registra a política automática padrão e não atribui um modelo efetivo que a API não informou.
 
 Documentação oficial: <https://open-meteo.com/en/docs>. A API informa que variáveis e cobertura podem variar por modelo; a integração mantém valores ausentes e valida `hourly_units`, arrays horários e coordenadas efetivas na tarefa 44.
 

@@ -2,7 +2,7 @@
 
 ## Banco e organização
 
-O WaveView usa um único banco MySQL, `waveview`. As camadas são lógicas e usam prefixos nos nomes das tabelas: `bruto_` para respostas e execuções, `tratado_` para dados tabulares validados e `analitico_` para agregações futuras. O banco deve usar MySQL 8.0.16 ou superior para aplicar as restrições `CHECK`.
+O SurfScore usa um único banco MySQL, `surfscore`. As camadas são lógicas e usam prefixos nos nomes das tabelas: `bruto_` para respostas e execuções, `tratado_` para dados tabulares validados e `analitico_` para agregações futuras. O banco deve usar MySQL 8.0.16 ou superior para aplicar as restrições `CHECK`.
 
 ## Relações
 

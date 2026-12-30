@@ -64,4 +64,4 @@ A documentação oficial da API Marinha define a direção das ondas como o rumo
 ## Fontes
 
 - [Open-Meteo Marine Weather API](https://open-meteo.com/en/docs/marine-weather-api): convenção da direção das ondas, disponibilidade variável de componentes secundários e resolução dos modelos.
-- Cadastro geográfico WaveView em `configuracao/pontos.json`: orientações S/SE e proveniência das coordenadas.
+- Cadastro geográfico SurfScore em `configuracao/pontos.json`: orientações S/SE e proveniência das coordenadas.

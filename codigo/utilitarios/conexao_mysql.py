@@ -16,11 +16,11 @@ def abrir_conexao_mysql() -> MySQLConnection:
     if not usuario or not senha:
         raise ValueError("Defina MYSQL_USER e MYSQL_PASSWORD no ambiente")
 
-    # Abre a conexão com o banco WaveView configurável pelo ambiente.
+    # Abre a conexão com o banco SurfScore configurável pelo ambiente.
     return mysql.connector.connect(
         host=os.getenv("MYSQL_HOST", "127.0.0.1"),
         port=int(os.getenv("MYSQL_PORT", "3306")),
-        database=os.getenv("MYSQL_DATABASE", "waveview"),
+        database=os.getenv("MYSQL_DATABASE", "surfscore"),
         user=usuario,
         password=senha,
     )

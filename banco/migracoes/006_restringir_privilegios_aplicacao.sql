@@ -1,3 +1,3 @@
 -- Limita a conta do pipeline a leitura e escrita sem permissões de DDL ou exclusão.
-REVOKE ALL PRIVILEGES ON waveview.* FROM 'waveview_app'@'%';
-GRANT SELECT, INSERT, UPDATE ON waveview.* TO 'waveview_app'@'%';
+REVOKE ALL PRIVILEGES ON surfscore.* FROM 'surfscore_app'@'%';
+GRANT SELECT, INSERT, UPDATE ON surfscore.* TO 'surfscore_app'@'%';

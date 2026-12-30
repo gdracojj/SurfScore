@@ -1,27 +1,27 @@
 services:
   aplicacao:
     build: .
-    container_name: waveview_aplicacao
+    container_name: surfscore_aplicacao
     restart: unless-stopped
     environment:
       MYSQL_HOST: banco
       MYSQL_PORT: 3306
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-waveview}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-surfscore}
       MYSQL_USER: ${MYSQL_USER:?Copie .env.example para .env e defina MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD em .env}
-      WAVEVIEW_WEB_PORT: 8765
+      SURFSCORE_WEB_PORT: 8765
     ports:
-      - "127.0.0.1:${WAVEVIEW_WEB_PORT:-8765}:8765"
+      - "127.0.0.1:${SURFSCORE_WEB_PORT:-8765}:8765"
     depends_on:
       banco:
         condition: service_healthy
     command: ["python", "-m", "codigo.aplicacao.servidor_local"]
   banco:
     image: mysql:8.4.13
-    container_name: waveview_mysql
+    container_name: surfscore_mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-waveview}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-surfscore}
       MYSQL_USER: ${MYSQL_USER:?Copie .env.example para .env e defina MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD em .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD em .env}
@@ -51,4 +51,4 @@ services:
 
 volumes:
   dados_mysql:
-    name: waveview_mysql_dados
+    name: surfscore_mysql_dados

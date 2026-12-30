@@ -6,7 +6,7 @@ from typing import Any
 
 import pandas as pd
 
-# Mapeia chaves externas para as colunas internas meteorológicas do WaveView.
+# Mapeia chaves externas para as colunas internas meteorológicas do SurfScore.
 MAPEAMENTO_VARIAVEIS_METEOROLOGICAS = {
     "time": "previsto_em",
     "wind_speed_10m": "velocidade_vento_10m_kmh",
