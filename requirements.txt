@@ -1,0 +1,8 @@
+# Cliente HTTP síncrono para consumir as APIs Open-Meteo.
+requests==2.34.2
+
+# Estruturas tabulares para as transformações do projeto.
+pandas==3.1.2
+
+# Driver Python para conectar ao banco MySQL.
+mysql-connector-python==26.10.0
