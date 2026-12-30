@@ -13,6 +13,7 @@ O esquema físico aprovado está descrito no [modelo relacional](modelo_relacion
 - MySQL 8.0.16 ou superior para garantir que as restrições `CHECK` sejam aplicadas pelo banco.
 - Nomes internos em português, `snake_case` e sem acentos. Nomes de variáveis e payloads originais das APIs ficam em inglês para preservar compatibilidade e proveniência.
 - Surf Score final na escala de 0 a 10: 0 representa mar flat sem onda e 10 representa condição ideal de surfe segundo limites aprovados. A nota combina força geral das ondas, ondulação e vento.
+- Pesos aprovados do Surf Score: 25 para altura total da onda; 15 cada para altura, período e direção da ondulação; 15 cada para velocidade e direção do vento. Perfil intermediário, faixas e regra de ausência estão em [proposta_surf_score.md](proposta_surf_score.md).
 
 ## Por que usar JSON para variáveis marinhas extras
 
