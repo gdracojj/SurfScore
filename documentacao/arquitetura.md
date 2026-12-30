@@ -55,6 +55,8 @@ Consolida por praia, horário previsto e execução, preservando versões histó
 
 O ranking é calculado separadamente por execução e horário previsto. Empates compartilham a posição; notas nulas ficam sem posição e não alteram a posição das notas disponíveis.
 
+As janelas reúnem horários consecutivos com nota positiva, ou seja, acima da regra aprovada de mar flat. Elas resumem duração e notas mínima, média e máxima; não classificam uma janela como boa sem outro limiar aprovado.
+
 ## Persistência inicial
 
 Tabelas do modelo inicial:
