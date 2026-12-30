@@ -69,13 +69,15 @@ def converter_para_colunas_meteorologicas(quadro: pd.DataFrame) -> pd.DataFrame:
         if coluna not in resultado.columns:
             resultado[coluna] = None
 
-    # Converte horários para UTC e mantém lacunas como None.
+    # Converte ausências de medidas em nulos antes de fixar tipos temporais.
+    resultado = resultado.astype(object).where(pd.notna(resultado), None)
+
+    # Mantém chaves de horário como timestamps UTC tipados para junção com a fonte marinha.
     resultado["previsto_em"] = pd.to_datetime(resultado["previsto_em"], utc=True)
     resultado["coletado_em_meteorologico"] = pd.to_datetime(
         resultado["coletado_em_meteorologico"],
         utc=True,
     )
-    resultado = resultado.astype(object).where(pd.notna(resultado), None)
 
     # Devolve colunas meteorológicas alinháveis à fonte marinha.
     return resultado
