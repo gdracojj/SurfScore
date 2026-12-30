@@ -7,6 +7,7 @@
 - Variáveis marinhas sem coluna tipada própria na coluna `variaveis_adicionais` do tipo MySQL `JSON` em `tratado_previsao_maritima`.
 - Variáveis meteorológicas em colunas tipadas na mesma tabela tratada: `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c` e `precipitacao_mm`.
 - Colunas meteorológicas ficam anuláveis até a integração da API Meteorológica, prevista para a etapa 06.
+- Uma UUID por rodada do pipeline, compartilhada pelas chamadas às APIs Marinha e Meteorológica; o estado e os erros de cada fonte precisam ser registrados separadamente.
 - Nomes internos em português, `snake_case` e sem acentos. Nomes de variáveis e payloads originais das APIs ficam em inglês para preservar compatibilidade e proveniência.
 
 ## Por que usar JSON para variáveis marinhas extras
@@ -18,7 +19,7 @@ O JSON é menos conveniente que colunas tipadas para filtros frequentes, agrega�
 ## Nomes e colunas planejados
 
 - `tratado_dimensao_ponto`: `id_ponto`, `nome_ponto`, `municipio`, `latitude`, `longitude`, `orientacao_costa`, `ativo`.
-- `bruto_execucao_coleta`: `id_execucao_previsao`, `iniciada_em`, `finalizada_em`, `estado`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`.
+- `bruto_execucao_coleta`: `id_execucao_previsao` (UUID da rodada), `iniciada_em`, `finalizada_em`, `estado`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao` e estado por fonte.
 - `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `coletado_em`, `status_http`, `resposta_original_json`.
 - `tratado_previsao_maritima`: identificadores e horários; medidas de onda e ondulação; cinco colunas meteorológicas acima; e `variaveis_adicionais` JSON.
 
@@ -49,5 +50,4 @@ Grão de `tratado_previsao_maritima`: uma praia, um horário previsto e uma exec
 
 ## Pendências antes de concluir a modelagem
 
-- Definir a relação entre execução e fontes: uma execução do fluxo deve agrupar as chamadas Marinha e Meteorológica, ou cada fonte terá uma execução própria relacionada.
 - Definir as tabelas de agregação da camada Analítica na etapa correspondente; pesos e limites do Surf Score aguardam aprovação.
