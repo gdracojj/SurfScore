@@ -46,7 +46,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 
 ## Fase 05 — Camada Tratada
 
-- [ ] Tarefas 31–39 — Ler respostas JSON, expandir séries horárias, padronizar horários e unidades, tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
+- [x] Tarefa 31 — Ler respostas HTTP bem-sucedidas da camada Bruta e desserializar seus JSONs.
+- [ ] Tarefas 32–39 — Expandir séries horárias, padronizar horários e unidades, tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
 
 ## Fase 06 — Integração meteorológica
 
