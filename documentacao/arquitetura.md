@@ -74,3 +74,5 @@ documentacao/     arquitetura, modelo relacional, fontes, padrões, decisões e 
 A transformação converte horários da API para UTC e solicita as medidas marinhas em unidades métricas, preservando esses padrões na camada Tratada.
 
 Quando uma variável horária vier ausente ou nula, a transformação mantém `NULL` na coluna correspondente. Não interpola nem substitui valores ausentes por zero. Para variáveis adicionais, mantém a chave de origem no JSON e representa valores ausentes como `null`.
+
+A validação da camada Tratada verifica timestamps, tipos numéricos e limites físicos gerais: medidas de altura e período não podem ser negativas, e direções devem ficar entre 0° e 360°. As inconsistências são devolvidas com índice da linha, campo, valor e motivo; a validação não corrige nem descarta os dados.
