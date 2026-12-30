@@ -21,6 +21,8 @@ Coleta Python -----> bruto_execucao_coleta
 
 A API Meteorológica será incorporada depois da primeira versão da coleta marinha. Suas variáveis serão alinhadas por praia e horário previsto e gravadas nas colunas meteorológicas de `tratado_previsao_maritima`.
 
+O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP originais em `bruto_resposta_meteorologica`. Respostas de erro HTTP são mantidas; falhas de transporte sem status ficam no resultado do coletor para atualização dos metadados da execução.
+
 ## Camadas
 
 ### Bruta
