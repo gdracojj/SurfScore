@@ -37,6 +37,8 @@ A validação da camada Tratada verifica timestamps, tipos numéricos e limites 
 
 A unicidade da previsão segue o grão `(id_ponto, previsto_em, id_execucao_previsao)`. Repetições com conteúdo idêntico são reduzidas a uma linha; se a mesma chave tiver valores conflitantes, a transformação falha para impedir uma escolha silenciosa.
 
+A persistência usa SQL parametrizado e transação em lote. Conflitos com uma chave já gravada são operações sem efeito, mantendo o registro anterior; horários são enviados ao MySQL como `DATETIME` em UTC e variáveis adicionais como JSON.
+
 ### Analítica (equivalente à camada Gold)
 
 Consolida por praia, horário previsto e execução, preservando versões históricas. Pode expor indicadores e agregações sem aplicar limites de surfe ainda não aprovados. O Surf Score só será calculado depois da definição aprovada dos pesos, limites e tratamento de dados ausentes.
