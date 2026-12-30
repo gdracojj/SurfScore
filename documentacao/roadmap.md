@@ -39,7 +39,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 24 — Ler os pontos ativos do arquivo `configuracao/pontos.json`.
 - [x] Tarefa 25 — Consultar a API Marinha para cada ponto ativo e associar cada resposta ao ponto.
 - [x] Tarefa 26 — Tratar falhas de rede e HTTP por ponto, preservando respostas HTTP de erro.
-- [ ] Tarefas 27–30 — Adicionar novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
+- [x] Tarefa 27 — Configurar timeout e novas tentativas com espera exponencial.
+- [ ] Tarefas 28–30 — Criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
 
 ## Fase 05 — Camada Tratada
 
