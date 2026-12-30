@@ -37,14 +37,16 @@ Consolida por praia, horário previsto e execução, preservando versões histó
 
 ## Persistência inicial
 
-Tabelas planejadas:
+Tabelas do modelo inicial:
 
 - `tratado_dimensao_ponto`
 - `bruto_execucao_coleta`
 - `bruto_resposta_maritima`
 - `tratado_previsao_maritima`
 
-`tratado_previsao_maritima` terá colunas tipadas para as variáveis principais e meteorológicas. Variáveis marinhas adicionais ficarão em `variaveis_adicionais` (`JSON`). A API Meteorológica preencherá suas colunas somente depois da etapa 06; até lá elas serão anuláveis.
+A tabela `bruto_resposta_meteorologica` será criada na etapa 06, junto à integração da API Meteorológica, para preservar também as respostas originais dessa fonte.
+
+`tratado_previsao_maritima` terá colunas tipadas para as variáveis principais e meteorológicas. Variáveis marinhas adicionais ficarão em `variaveis_adicionais` (`JSON`). A API Meteorológica preencherá suas colunas somente depois da etapa 06; até lá elas serão anuláveis. O esquema físico e as regras de integridade estão descritos no [modelo relacional](modelo_relacional.md).
 
 O banco `waveview` usa uma única base e três camadas lógicas identificadas pelos prefixos `bruto_`, `tratado_` e `analitico_`. No MySQL, `SCHEMA` é sinônimo de `DATABASE`; portanto, os prefixos nomeiam as camadas dentro do mesmo banco.
 
@@ -66,5 +68,5 @@ banco/            definições, migrações e consultas SQL
 codigo/           coleta, transformação, análise e utilitários Python
 testes/           testes automatizados
 cadernos/         exploração e prototipação
-documentacao/     arquitetura, fontes, padrões, decisões e roteiro
+documentacao/     arquitetura, modelo relacional, fontes, padrões, decisões e roadmap
 ```
