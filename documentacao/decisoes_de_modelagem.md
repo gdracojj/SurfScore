@@ -8,6 +8,7 @@
 - Variáveis meteorológicas em colunas tipadas na mesma tabela tratada: `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c` e `precipitacao_mm`.
 - Colunas meteorológicas ficam anuláveis até a integração da API Meteorológica, prevista para a etapa 06.
 - Uma UUID por rodada do pipeline, compartilhada pelas chamadas às APIs Marinha e Meteorológica; o estado e os erros de cada fonte precisam ser registrados separadamente.
+- MySQL 8.0.16 ou superior para garantir que as restrições `CHECK` sejam aplicadas pelo banco.
 - Nomes internos em português, `snake_case` e sem acentos. Nomes de variáveis e payloads originais das APIs ficam em inglês para preservar compatibilidade e proveniência.
 
 ## Por que usar JSON para variáveis marinhas extras
