@@ -39,6 +39,8 @@ A unicidade da previsão segue o grão `(id_ponto, previsto_em, id_execucao_prev
 
 A persistência usa SQL parametrizado e transação em lote. Conflitos com uma chave já gravada são operações sem efeito, mantendo o registro anterior; horários são enviados ao MySQL como `DATETIME` em UTC e variáveis adicionais como JSON.
 
+O verificador de qualidade devolve quantidade de linhas, ausências por variável, estado geral e inconsistências detalhadas. Ele expõe contagens e problemas observados sem estabelecer limites de aceitação nem alterar as previsões.
+
 ### Analítica (equivalente à camada Gold)
 
 Consolida por praia, horário previsto e execução, preservando versões históricas. Pode expor indicadores e agregações sem aplicar limites de surfe ainda não aprovados. O Surf Score só será calculado depois da definição aprovada dos pesos, limites e tratamento de dados ausentes.
