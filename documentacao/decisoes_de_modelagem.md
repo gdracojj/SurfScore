@@ -23,7 +23,7 @@ O JSON é menos conveniente que colunas tipadas para filtros frequentes, agrega�
 
 - `tratado_dimensao_ponto`: `id_ponto`, `nome_ponto`, `municipio`, `latitude`, `longitude`, `orientacao_costa`, `ativo`.
 - `bruto_execucao_coleta`: `id_execucao_previsao` (UUID textual da rodada), `iniciada_em`, `finalizada_em`, `estado`, `estado_fonte_maritima`, `estado_fonte_meteorologica`, `quantidade_registros_recebidos`, `mensagem_erro` e `parametros_requisicao` em JSON. O estado meteorológico aceita `NULL` até a integração dessa fonte.
-- `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `coletado_em`, `status_http`, `resposta_original_json`.
+- `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `numero_tentativa`, `coletado_em`, `status_http`, `resposta_original_json`; unicidade por `(id_execucao_previsao, id_ponto, numero_tentativa)` para reprocessamento idempotente.
 - `tratado_previsao_maritima`: identificadores e horários; medidas de onda e ondulação; cinco colunas meteorológicas acima; e `variaveis_adicionais` JSON.
 
 Grão de `tratado_previsao_maritima`: uma praia, um horário previsto e uma execução de coleta. Restrição: `UNIQUE (id_ponto, previsto_em, id_execucao_previsao)`.
