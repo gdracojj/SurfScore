@@ -18,6 +18,7 @@ def persistir_respostas_meteorologicas_brutas(
     # Abre conexão e cursor para gravar respostas em uma transação.
     conexao = abrir_conexao_mysql()
     cursor = conexao.cursor()
+    quantidade_inserida = 0
 
     try:
         # Percorre respostas e ignora falhas de transporte sem status HTTP.
@@ -45,12 +46,13 @@ def persistir_respostas_meteorologicas_brutas(
                     json.dumps(resposta["resposta_original_json"], ensure_ascii=False),
                 ),
             )
+            quantidade_inserida += max(cursor.rowcount, 0)
 
         # Confirma as respostas meteorológicas da rodada como um único lote.
         conexao.commit()
 
-        # Retorna linhas novas registradas, excluindo respostas já persistidas.
-        return max(cursor.rowcount, 0)
+        # Retorna o total de linhas novas registradas no lote inteiro.
+        return quantidade_inserida
     except Exception:
         # Reverte o lote inteiro quando alguma resposta não pode ser gravada.
         conexao.rollback()
