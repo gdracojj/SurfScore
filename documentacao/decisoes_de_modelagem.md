@@ -12,6 +12,7 @@ O esquema físico aprovado está descrito no [modelo relacional](modelo_relacion
 - Uma UUID por rodada do pipeline, compartilhada pelas chamadas às APIs Marinha e Meteorológica; o estado e os erros de cada fonte precisam ser registrados separadamente.
 - MySQL 8.0.16 ou superior para garantir que as restrições `CHECK` sejam aplicadas pelo banco.
 - Nomes internos em português, `snake_case` e sem acentos. Nomes de variáveis e payloads originais das APIs ficam em inglês para preservar compatibilidade e proveniência.
+- Surf Score final na escala de 0 a 10: 0 representa mar flat sem onda e 10 representa condição ideal de surfe segundo limites aprovados. A nota combina força geral das ondas, ondulação e vento.
 
 ## Por que usar JSON para variáveis marinhas extras
 
