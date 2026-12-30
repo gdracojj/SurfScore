@@ -36,7 +36,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 21 — Criar o ambiente virtual Python local.
 - [x] Tarefa 22 — Fixar as dependências HTTP, tabulares e de conexão ao MySQL.
 - [x] Tarefa 23 — Implementar cliente HTTP para a API Marinha.
-- [ ] Tarefas 24–30 — Ler os pontos ativos; coletar previsões; tratar erros, novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
+- [x] Tarefa 24 — Ler os pontos ativos do arquivo `configuracao/pontos.json`.
+- [ ] Tarefas 25–30 — Coletar previsões; tratar erros e novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
 
 ## Fase 05 — Camada Tratada
 
