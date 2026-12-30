@@ -6,6 +6,8 @@ from typing import Any
 
 import requests
 
+from codigo.coleta.cliente_http import extrair_payload_http
+
 # Define o endpoint oficial de previsão meteorológica horária.
 URL_API_METEOROLOGICA = "https://api.open-meteo.com/v1/forecast"
 
@@ -70,7 +72,7 @@ def consultar_previsao_meteorologica(
                 params=parametros,
                 timeout=(tempo_limite_conexao, tempo_limite_leitura),
             )
-            payload = resposta.json()
+            payload = extrair_payload_http(resposta)
             coletado_em = datetime.now(timezone.utc).replace(tzinfo=None)
             respostas.append((tentativa, resposta.status_code, coletado_em, payload))
         except requests.RequestException:
