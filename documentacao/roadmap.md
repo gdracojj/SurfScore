@@ -52,7 +52,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 34 — Padronizar timestamps em UTC e solicitar unidades métricas à API Marinha.
 - [x] Tarefa 35 — Preservar variáveis horárias ausentes como nulos, sem imputação.
 - [x] Tarefa 36 — Validar timestamps, tipos numéricos e limites físicos gerais, retornando inconsistências sem alterar os valores.
-- [ ] Tarefas 37–39 — Impedir duplicidades, persistir e desenvolver verificações de qualidade.
+- [x] Tarefa 37 — Impedir duplicidades no grão da previsão e rejeitar conflitos.
+- [ ] Tarefas 38–39 — Persistir e desenvolver verificações de qualidade.
 
 ## Fase 06 — Integração meteorológica
 
