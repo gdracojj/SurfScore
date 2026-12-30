@@ -27,6 +27,8 @@ O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP ori
 
 As séries meteorológicas são expandidas e alinhadas às marinhas por `id_ponto`, `id_execucao_previsao` e `previsto_em`. A junção mantém todas as linhas marinhas e deixa medidas meteorológicas nulas quando não há horário correspondente.
 
+A validação meteorológica confere unidades, presença e comprimento dos arrays, fuso UTC e coordenadas efetivas. A seleção Best Match é registrada como modelo solicitado; quando a API não informa os modelos componentes, o WaveView mantém essa limitação explícita e conserva o payload original.
+
 ## Camadas
 
 ### Bruta
