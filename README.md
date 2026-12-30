@@ -25,7 +25,7 @@ O cadastro e a proveniência geográfica estão em [configuracao/pontos.json](co
 - **Tratada (`tratado_`):** séries horárias normalizadas e validadas.
 - **Analítica (`analitico_`):** indicadores, Surf Score, classificações e agregações.
 
-O banco será MySQL, chamado `waveview`. Consulte a [arquitetura](documentacao/arquitetura.md), as [fontes de dados](documentacao/fontes_de_dados.md), os [padrões de desenvolvimento](documentacao/padroes_de_desenvolvimento.md), as [decisões de modelagem](documentacao/decisoes_de_modelagem.md) e o [roadmap](documentacao/roadmap.md).
+O banco será MySQL, chamado `waveview`. Consulte a [arquitetura](documentacao/arquitetura.md), o [modelo relacional](documentacao/modelo_relacional.md), as [fontes de dados](documentacao/fontes_de_dados.md), os [padrões de desenvolvimento](documentacao/padroes_de_desenvolvimento.md), as [decisões de modelagem](documentacao/decisoes_de_modelagem.md) e o [roadmap](documentacao/roadmap.md).
 
 ## Tecnologias
 
