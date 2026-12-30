@@ -34,6 +34,7 @@ def montar_parametros_requisicao_meteorologica(
         "precipitation_unit": "mm",
         "timezone": "GMT",
         "timeformat": "iso8601",
+        "models": "auto",
         "cell_selection": "sea",
     }
 
