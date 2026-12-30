@@ -37,6 +37,7 @@ erDiagram
         BIGINT id_resposta_bruta PK
         CHAR id_execucao_previsao FK
         CHAR id_ponto FK
+        SMALLINT numero_tentativa
         DATETIME coletado_em
         SMALLINT status_http
         JSON resposta_original_json
@@ -100,9 +101,12 @@ erDiagram
 | `id_resposta_bruta` | `BIGINT UNSIGNED` | Não | Chave primária, incremento automático |
 | `id_execucao_previsao` | `CHAR(36)` | Não | Chave estrangeira para `bruto_execucao_coleta` |
 | `id_ponto` | `CHAR(4)` | Não | Chave estrangeira para `tratado_dimensao_ponto` |
+| `numero_tentativa` | `SMALLINT UNSIGNED` | Não | Número da tentativa HTTP dentro da rodada |
 | `coletado_em` | `DATETIME(3)` | Não | UTC |
 | `status_http` | `SMALLINT UNSIGNED` | Não | Entre 100 e 599 |
 | `resposta_original_json` | `JSON` | Não | Resposta original da API Marinha |
+
+Restrição única: `(id_execucao_previsao, id_ponto, numero_tentativa)`. Reprocessar uma rodada não duplica nem substitui a resposta já gravada para aquela tentativa.
 
 Falhas sem resposta HTTP são registradas no controle da execução. Respostas HTTP de erro permanecem na camada Bruta com o status e o JSON retornado.
 
@@ -137,6 +141,7 @@ As colunas meteorológicas ficam nulas até a integração da API Meteorológica
 
 - As tabelas usam InnoDB.
 - As respostas marinhas e previsões tratadas referenciam o ponto e a rodada correspondentes.
+- Cada resposta Bruta é identificada por UUID, ponto e número da tentativa; reprocessamentos não criam cópias nem alteram respostas históricas.
 - Chaves estrangeiras usam `ON UPDATE RESTRICT` e `ON DELETE RESTRICT`, preservando o histórico.
 - Índices secundários: `bruto_execucao_coleta(iniciada_em)`, `bruto_resposta_maritima(coletado_em)` e `tratado_previsao_maritima(previsto_em)`. O MySQL também cria índices de suporte necessários às chaves estrangeiras.
 - Restrições `CHECK`: latitude e longitude dentro dos intervalos geográficos, término nulo ou posterior ao início, status HTTP entre 100 e 599 e medidas físicas não negativas.
