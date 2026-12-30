@@ -17,14 +17,16 @@ PORTA = 8765
 
 
 # Carrega as previsões da rodada concluída mais recente e seus pontos cadastrados.
-def carregar_previsoes() -> tuple[pd.DataFrame, str | None]:
+def carregar_previsoes() -> tuple[pd.DataFrame, dict[str, str] | None]:
     # Abre conexão somente para leitura e usa parâmetros em todas as consultas.
     conexao = abrir_conexao_mysql()
     cursor = conexao.cursor(dictionary=True)
     try:
         # Localiza a execução encerrada mais recente para preservar um recorte coerente.
         cursor.execute(
-            """SELECT id_execucao_previsao FROM bruto_execucao_coleta
+            """SELECT id_execucao_previsao, estado,
+                      estado_fonte_maritima, estado_fonte_meteorologica
+               FROM bruto_execucao_coleta
                WHERE finalizada_em IS NOT NULL AND estado IN ('sucesso', 'parcial')
                ORDER BY finalizada_em DESC LIMIT 1"""
         )
@@ -47,7 +49,7 @@ def carregar_previsoes() -> tuple[pd.DataFrame, str | None]:
         )
         linhas = cursor.fetchall()
         # Converte resultados nomeados em um quadro tabular para cálculo aprovado.
-        return pd.DataFrame(linhas), execucao["id_execucao_previsao"]
+        return pd.DataFrame(linhas), execucao
     finally:
         # Fecha cursor e conexão também quando a leitura falha.
         cursor.close()
@@ -68,7 +70,7 @@ def formatar_valor(valor: object, unidade: str = "") -> str:
 # Renderiza o painel com ranking por horário e uma tabela de previsões próximas.
 def renderizar_pagina(filtro_praia: str = "", horizonte: int = 24, aviso: str = "") -> str:
     # Obtém a rodada salva e mostra orientação de primeiro uso quando ainda vazia.
-    quadro, id_execucao = carregar_previsoes()
+    quadro, execucao = carregar_previsoes()
     if quadro.empty:
         # Mantém o app acessível antes da primeira coleta e aponta o comando de atualização.
         conteudo = "<section class='vazio'><h2>Ainda não há previsões</h2><p>Use o botão abaixo para coletar previsões públicas das APIs.</p></section><form method='post' action='/coletar'><button>Coletar previsões agora</button></form>"
@@ -109,7 +111,20 @@ def renderizar_pagina(filtro_praia: str = "", horizonte: int = 24, aviso: str = 
     )
     tabela = f"<div class='rolagem'><table><thead><tr><th>Horário</th><th>Praia</th><th>Nota</th><th>Onda</th><th>Ondulação</th><th>Período</th><th>Vento</th></tr></thead><tbody>{linhas_html}</tbody></table></div>"
     # Exibe execução e controles locais sem incluir bibliotecas ou fontes externas.
-    corpo = f"<section class='cabecalho'><div><p class='etiqueta'>WaveView · previsão</p><h1>Condições para surfe</h1><p class='sub'>Execução <code>{escape(str(id_execucao))}</code> · previsões de modelo em UTC</p><form method='post' action='/coletar'><button>Coletar previsões agora</button></form></div><form method='get'><label>Praia<select name='praia'>{opcoes}</select></label><label>Horizonte<select name='horas'>{''.join(f'<option value={h}{" selected" if h == horizonte else ""}>{h} horas</option>' for h in (6, 12, 24, 48))}</select></label><button>Atualizar vista</button></form></section><section class='cartao'><h2>Ranking no próximo horário disponível</h2>{ranking_html}</section><section class='cartao'><h2>Previsões nas próximas {horizonte} horas</h2>{tabela}</section><p class='nota'>Nota de 0 a 10 baseada em onda, ondulação e vento. Previsões de modelo podem divergir das condições locais.</p>"
+    # Expõe o estado de cada fonte e explica notas ausentes em execução parcial.
+    estado_execucao = escape(str(execucao["estado"]))
+    estado_maritimo = escape(str(execucao["estado_fonte_maritima"]))
+    estado_meteorologico = escape(str(execucao["estado_fonte_meteorologica"] or "não executada"))
+    aviso_parcial = ""
+    if execucao["estado"] != "sucesso":
+        # Explica que dados e notas dependentes de uma fonte ausente podem faltar.
+        aviso_parcial = "<p class='aviso'>Coleta parcial: uma ou mais fontes não concluíram. Medidas e notas que dependem desses dados aparecem como indisponíveis.</p>"
+    opcoes_horizonte = ""
+    for valor_horizonte in (6, 12, 24, 48):
+        # Marca o horizonte atual sem aceitar valores fora da lista do painel.
+        selecionado = " selected" if valor_horizonte == horizonte else ""
+        opcoes_horizonte += f"<option value='{valor_horizonte}'{selecionado}>{valor_horizonte} horas</option>"
+    corpo = f"{aviso_parcial}<section class='cabecalho'><div><p class='etiqueta'>WaveView · previsão</p><h1>Condições para surfe</h1><p class='sub'>Execução <code>{escape(str(execucao['id_execucao_previsao']))}</code> · estado {estado_execucao} · Marinha: {estado_maritimo} · Meteorologia: {estado_meteorologico} · horários UTC</p><form method='post' action='/coletar'><button>Coletar previsões agora</button></form></div><form method='get'><label>Praia<select name='praia'>{opcoes}</select></label><label>Horizonte<select name='horas'>{opcoes_horizonte}</select></label><button>Atualizar vista</button></form></section><section class='cartao'><h2>Ranking no próximo horário disponível</h2>{ranking_html}</section><section class='cartao'><h2>Previsões nas próximas {horizonte} horas</h2>{tabela}</section><p class='nota'>Nota de 0 a 10 baseada em onda, ondulação e vento. Previsões de modelo podem divergir das condições locais.</p>"
     return pagina_base(corpo, aviso)
 
 
@@ -155,12 +170,18 @@ class ManipuladorLocal(BaseHTTPRequestHandler):
             return
         try:
             # Executa a coleta completa usando as fontes públicas já configuradas.
-            executar_pipeline()
-            pagina = renderizar_pagina(aviso="Coleta concluída; os dados foram atualizados.")
+            resultado = executar_pipeline()
+            if resultado["estado"] == "sucesso":
+                # Confirma que as duas fontes foram gravadas com sucesso.
+                mensagem = "Coleta concluída; os dados foram atualizados."
+            else:
+                # Sinaliza conclusão parcial e mantém as medidas disponíveis na tela.
+                mensagem = "Coleta parcial registrada. Consulte o estado de cada fonte e os campos disponíveis."
+            pagina = renderizar_pagina(aviso=mensagem)
         except Exception:
             # Mantém detalhes internos nos logs do contêiner e informa falha genérica.
             self.log_error("Falha ao atualizar previsões")
-            pagina = renderizar_pagina(aviso="A atualização falhou. Consulte os registros do contêiner.")
+            pagina = renderizar_pagina(aviso="A coleta falhou. O painel mantém a última execução com dados disponíveis; consulte os registros do contêiner.")
         self.responder(pagina)
 
     # Envia HTML com cabeçalhos que restringem conteúdo e incorporação.
