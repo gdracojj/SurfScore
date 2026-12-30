@@ -1,1 +1,1 @@
-# Agrupa a aplicação web local do WaveView.
+# Agrupa a aplicação web local do SurfScore.

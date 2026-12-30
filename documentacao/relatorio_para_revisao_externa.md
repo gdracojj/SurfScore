@@ -1,4 +1,4 @@
-# Dossiê técnico para revisão externa do WaveView
+# Dossiê técnico para revisão externa do SurfScore
 
 ## Instrução para a LLM revisora
 
@@ -6,9 +6,9 @@ Atue como recrutador técnico e engenheiro de dados sênior. Avalie o projeto co
 
 ## Identidade da versão auditada
 
-- Repositório: `gdracojj/waveview` (privado).
+- Repositório: `gdracojj/surfscore` (privado).
 - Branch com a implementação completa observada: `seguranca-minimo-privilegio-mysql`.
-- Commit remoto auditado: `a28d92584a014284528990700ea2737ce8977d30`, merge do PR #50 em 2026-12-30 20:49:26 UTC: [commit](https://github.com/gdracojj/waveview/commit/a28d92584a014284528990700ea2737ce8977d30), [PR #50](https://github.com/gdracojj/waveview/pull/50).
+- Commit remoto auditado: `a28d92584a014284528990700ea2737ce8977d30`, merge do PR #50 em 2026-12-30 20:49:26 UTC: [commit](https://github.com/gdracojj/surfscore/commit/a28d92584a014284528990700ea2737ce8977d30), [PR #50](https://github.com/gdracojj/surfscore/pull/50).
 - A branch padrão é `main`, mas ela não contém essa linha completa de trabalho: a comparação do GitHub entre `main` e `task-46-aplicacao-web-local` retornou `diverged`, `ahead_by=139`, `behind_by=1`. A implementação foi trabalhada e o PR #50 foi integrado à branch de trabalho acima. Avalie o commit citado, não presuma que um clone da branch padrão `main` contenha as mesmas funcionalidades.
 - O workspace usado para executar as coletas não tinha `HEAD` local (`git rev-parse HEAD` retornou `fatal: ambiguous argument 'HEAD'`) e listava os arquivos como não rastreados. Por isso o hash acima vem do GitHub; a árvore abaixo é a árvore de arquivos observada no workspace e deve ser comparada com o commit remoto antes de atribuir cada caminho ao commit.
 - A API GitHub disponível para esta auditoria expôs o SHA do commit, mas não o SHA do objeto tree. Não invente um tree SHA.
@@ -75,7 +75,7 @@ São 53 arquivos. Não foram encontrados arquivos em `testes/`, `cadernos/` ou `
 
 ## Objetivo e arquitetura implementada
 
-WaveView coleta previsões de ondas/ondulação e meteorologia para oito praias do litoral do RJ, mantém versões por execução, normaliza as séries em UTC, alinha as fontes e apresenta condições e ranking localmente. As fontes são as APIs Marinha e Meteorológica da Open-Meteo.
+SurfScore coleta previsões de ondas/ondulação e meteorologia para oito praias do litoral do RJ, mantém versões por execução, normaliza as séries em UTC, alinha as fontes e apresenta condições e ranking localmente. As fontes são as APIs Marinha e Meteorológica da Open-Meteo.
 
 ```text
 configuracao/pontos.json
@@ -108,7 +108,7 @@ Evidência do fluxo: `codigo/coleta/executar_pipeline.py:52-64` cria UUID, parâ
 - **Surf Score determinístico e explicável:** escala 0–10; pesos 25/15/15/15/15/15, com alturas, swell, período e vento. Evidência: `codigo/analise/calculadora_surf_score.py:10-18,146-213`. Ausência de qualquer entrada necessária ou orientação gera nota nula (`:150-159`); mar flat com altura total abaixo de 0,3 m gera zero (`:202-204`). Direções usam distância angular circular e orientação da costa (`:178-190`).
 - **Ranking com empates e nulos:** posição densa por execução/horário, sem posição para nota nula; `codigo/analise/rankeador_praias.py:23-64`.
 - **Deploy local reprodutível:** Docker Compose inicia MySQL e app, publica as portas apenas em loopback e espera o healthcheck do banco (`docker-compose.yml:2-18,19-50`). Docker usa Python 3.14 e requirements fixados (`Dockerfile:1-16`, `requirements.txt:1-8`).
-- **Privilégio limitado:** migração revoga tudo e concede `SELECT, INSERT, UPDATE` a `waveview_app`; `banco/migracoes/006_restringir_privilegios_aplicacao.sql:1-3`.
+- **Privilégio limitado:** migração revoga tudo e concede `SELECT, INSERT, UPDATE` a `surfscore_app`; `banco/migracoes/006_restringir_privilegios_aplicacao.sql:1-3`.
 
 ## Modelo relacional: DDL, constraints e índices
 
@@ -203,13 +203,13 @@ Observação arquitetural verificável: o campo `quantidade_registros_recebidos`
 | O grão tratado impede duplicar uma praia/horário/execução | `banco/migracoes/001_definir_chaves_primarias_e_estrangeiras.sql:31-32` | `UNIQUE (id_ponto, previsto_em, id_execucao_previsao)` |
 | A resposta bruta é idempotente por tentativa | `banco/migracoes/004_idempotencia_respostas_brutas.sql:5-6` | `UNIQUE (id_execucao_previsao, id_ponto, numero_tentativa)` |
 | O banco rejeita cronologia inválida e medidas físicas negativas | `banco/migracoes/003_adicionar_restricoes_integridade.sql:8-11,18-32` | `CHECK (finalizada_em IS NULL OR finalizada_em >= iniciada_em)` |
-| O app não recebe DDL nem permissão de exclusão | `banco/migracoes/006_restringir_privilegios_aplicacao.sql:1-3` | `GRANT SELECT, INSERT, UPDATE ON waveview.* TO 'waveview_app'@'%'` |
+| O app não recebe DDL nem permissão de exclusão | `banco/migracoes/006_restringir_privilegios_aplicacao.sql:1-3` | `GRANT SELECT, INSERT, UPDATE ON surfscore.* TO 'surfscore_app'@'%'` |
 | Timeout e retries são explícitos | `codigo/coleta/cliente_maritimo.py:55-58,70-90` | `quantidade_tentativas: int = 3`; `timeout=(tempo_limite_conexao, tempo_limite_leitura)` |
 | Bruta usa transação e rollback | `codigo/coleta/persistencia_bruta.py:145-151` | `conexao.commit()` / `conexao.rollback()` |
 | Join alinha por chave e rejeita relação muitos-para-muitos | `codigo/transformacao/normalizador_meteorologico.py:102-110` | `how="left", validate="one_to_one"` |
 | Score depende de seis campos e retorna nulo em falta | `codigo/analise/calculadora_surf_score.py:150-159` | `if any(valor is None ...): return None` |
 | Score é escala 0–10, não 0–100 | `codigo/analise/calculadora_surf_score.py:32-33,206-213` | `COLUNA_NOTA_SURFE = "nota_surfe_0_10"`; `... / 100.0` |
-| UI é publicada apenas no host local | `docker-compose.yml:13-18` | `127.0.0.1:${WAVEVIEW_WEB_PORT:-8765}:8765` |
+| UI é publicada apenas no host local | `docker-compose.yml:13-18` | `127.0.0.1:${SURFSCORE_WEB_PORT:-8765}:8765` |
 | Painel mostra estado por fonte em caso parcial | `codigo/aplicacao/servidor_local.py:115-127,174-185` | `Meteorologia: {estado_meteorologico}`; `Coleta parcial registrada.` |
 | README diz 0–100, divergindo do cálculo | `README.md:5` versus `decisoes_de_modelagem.md:15-16` | README: `Surf Score, de 0 a 100`; decisão: `escala de 0 a 10` |
 | A documentação do roadmap ainda marca Docker e painel pendentes | `documentacao/roadmap.md:78-88` | `Tarefas 53–59` e `Tarefas 60–65` aparecem com `[ ]` |
@@ -226,8 +226,8 @@ docker compose config --quiet
 exit 0
 
 docker compose ps
-waveview_aplicacao  Up  127.0.0.1:8765->8765/tcp
-waveview_mysql      Up (healthy)  127.0.0.1:3307->3306/tcp
+surfscore_aplicacao  Up  127.0.0.1:8765->8765/tcp
+surfscore_mysql      Up (healthy)  127.0.0.1:3307->3306/tcp
 
 POST http://127.0.0.1:8765/coletar
 HTTP 200; resposta "Coleta concluída; os dados foram atualizados."

@@ -1,4 +1,4 @@
--- Cria a tabela de controle das rodadas do pipeline WaveView.
+-- Cria a tabela de controle das rodadas do pipeline SurfScore.
 CREATE TABLE IF NOT EXISTS bruto_execucao_coleta (
     id_execucao_previsao CHAR(36) NOT NULL COMMENT 'UUID textual único da rodada do pipeline',
     iniciada_em DATETIME(3) NOT NULL COMMENT 'Instante de início em UTC',
@@ -11,4 +11,4 @@ CREATE TABLE IF NOT EXISTS bruto_execucao_coleta (
     parametros_requisicao JSON NOT NULL COMMENT 'Parâmetros agrupados por fonte da API'
 )
     CHARACTER SET utf8mb4
-    COMMENT = 'Controle de execução e estado das fontes do WaveView';
+    COMMENT = 'Controle de execução e estado das fontes do SurfScore';

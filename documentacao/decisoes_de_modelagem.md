@@ -4,7 +4,7 @@ O esquema físico aprovado está descrito no [modelo relacional](modelo_relacion
 
 ## Decisões aprovadas
 
-- Um único banco MySQL chamado `waveview`.
+- Um único banco MySQL chamado `surfscore`.
 - Camadas lógicas identificadas por prefixos em português: `bruto_`, `tratado_` e `analitico_`.
 - Variáveis marinhas sem coluna tipada própria na coluna `variaveis_adicionais` do tipo MySQL `JSON` em `tratado_previsao_maritima`.
 - Variáveis meteorológicas em colunas tipadas na mesma tabela tratada: `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c` e `precipitacao_mm`.

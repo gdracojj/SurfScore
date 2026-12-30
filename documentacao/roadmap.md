@@ -1,10 +1,10 @@
 # Roadmap
 
-As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão concluídas e validadas.
+As fases seguem a ordem de dependência do SurfScore. As Fases 01 e 02 estão concluídas e validadas.
 
 ## Fase 01 — Planejamento e estrutura
 
-- [x] Tarefa 01 — Criar o repositório WaveView no GitHub (`gdracojj/waveview`, privado).
+- [x] Tarefa 01 — Criar o repositório SurfScore no GitHub (`gdracojj/surfscore`, privado).
 - [x] Tarefa 02 — Criar a estrutura local de diretórios em português.
 - [x] Tarefa 03 — Criar `README.md`.
 - [x] Tarefa 04 — Documentar as camadas de dados.
@@ -21,7 +21,7 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 
 ## Fase 03 — Modelagem do banco MySQL
 
-- [x] Tarefa 12 — Definir a criação idempotente do banco MySQL `waveview`.
+- [x] Tarefa 12 — Definir a criação idempotente do banco MySQL `surfscore`.
 - [x] Tarefa 13 — Criar a tabela `tratado_dimensao_ponto` para cadastrar as praias monitoradas.
 - [x] Tarefa 14 — Criar a tabela `bruto_execucao_coleta` para controlar cada rodada do pipeline e registrar o estado geral e por fonte.
 - [x] Tarefa 15 — Criar a tabela `bruto_resposta_maritima` para preservar as respostas da API Marinha.

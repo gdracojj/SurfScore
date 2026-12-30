@@ -1,8 +1,8 @@
-# Arquitetura do WaveView
+# Arquitetura do SurfScore
 
 ## Visão geral
 
-O pipeline WaveView coleta previsões da API Marinha para cada ponto ativo, preserva cada resposta e execução e prepara as informações em três camadas lógicas dentro do banco MySQL `waveview`.
+O pipeline SurfScore coleta previsões da API Marinha para cada ponto ativo, preserva cada resposta e execução e prepara as informações em três camadas lógicas dentro do banco MySQL `surfscore`.
 
 ```text
 API Marinha da Open-Meteo            API Meteorológica da Open-Meteo
@@ -27,7 +27,7 @@ O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP em 
 
 As séries meteorológicas são expandidas e alinhadas às marinhas por `id_ponto`, `id_execucao_previsao` e `previsto_em`. A junção mantém todas as linhas marinhas e deixa medidas meteorológicas nulas quando não há horário correspondente.
 
-A validação meteorológica confere unidades, presença e comprimento dos arrays, fuso UTC e coordenadas efetivas. A API usa a seleção automática padrão Best Match, sem enviar `models=auto`; quando a API não informa os modelos componentes, o WaveView mantém essa limitação explícita e conserva o payload original.
+A validação meteorológica confere unidades, presença e comprimento dos arrays, fuso UTC e coordenadas efetivas. A API usa a seleção automática padrão Best Match, sem enviar `models=auto`; quando a API não informa os modelos componentes, o SurfScore mantém essa limitação explícita e conserva o payload original.
 
 ## Camadas
 
@@ -74,7 +74,7 @@ A tabela `bruto_resposta_meteorologica` será criada na etapa 06, junto à integ
 
 `tratado_previsao_maritima` terá colunas tipadas para as variáveis principais e meteorológicas. Variáveis marinhas adicionais ficarão em `variaveis_adicionais` (`JSON`). A API Meteorológica preencherá suas colunas somente depois da etapa 06; até lá elas serão anuláveis. O esquema físico e as regras de integridade estão descritos no [modelo relacional](modelo_relacional.md).
 
-O banco `waveview` usa uma única base e três camadas lógicas identificadas pelos prefixos `bruto_`, `tratado_` e `analitico_`. No MySQL, `SCHEMA` é sinônimo de `DATABASE`; portanto, os prefixos nomeiam as camadas dentro do mesmo banco.
+O banco `surfscore` usa uma única base e três camadas lógicas identificadas pelos prefixos `bruto_`, `tratado_` e `analitico_`. No MySQL, `SCHEMA` é sinônimo de `DATABASE`; portanto, os prefixos nomeiam as camadas dentro do mesmo banco.
 
 ## Qualidade e proveniência
 

@@ -1,4 +1,4 @@
--- Cria a tabela de cadastro dos pontos monitorados pelo WaveView.
+-- Cria a tabela de cadastro dos pontos monitorados pelo SurfScore.
 CREATE TABLE IF NOT EXISTS tratado_dimensao_ponto (
     id_ponto CHAR(4) NOT NULL COMMENT 'Identificador do ponto, por exemplo S001',
     nome_ponto VARCHAR(100) NOT NULL COMMENT 'Nome da praia monitorada',
@@ -9,4 +9,4 @@ CREATE TABLE IF NOT EXISTS tratado_dimensao_ponto (
     ativo BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Indica se o ponto participa da coleta'
 )
     CHARACTER SET utf8mb4
-    COMMENT = 'Cadastro dos pontos de monitoramento do WaveView';
+    COMMENT = 'Cadastro dos pontos de monitoramento do SurfScore';
