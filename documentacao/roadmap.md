@@ -70,7 +70,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 46 — Aprovar pesos, limites, perfil e tratamento de ausências para a nota 0–10.
 - [x] Tarefa 47 — Implementar cálculo da nota aprovada de 0 a 10 por praia e horário previsto.
 - [x] Tarefa 48 — Ranquear praias por execução e horário, preservando empates e notas ausentes.
-- [ ] Tarefas 49–52 — Definir janelas e agregações; validar com conhecimento prático de surfe.
+- [x] Tarefa 49 — Gerar janelas contíguas com onda prevista e notas resumidas por praia e execução.
+- [ ] Tarefas 50–52 — Definir agregações; validar com conhecimento prático de surfe.
 
 ## Fase 08 — Automação
 
