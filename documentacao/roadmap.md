@@ -67,7 +67,7 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 ## Fase 07 — Camada Analítica e Surf Score
 
 - [x] Tarefa 45 — Propor composição da nota 0–10 com força geral das ondas, ondulação e vento; registrar pesos e limites candidatos.
-- [ ] Tarefa 46 — Obter aprovação explícita dos pesos, limites, perfil e tratamento de ausências.
+- [x] Tarefa 46 — Aprovar pesos, limites, perfil e tratamento de ausências para a nota 0–10.
 - [ ] Tarefas 47–52 — Implementar Surf Score aprovado; criar classificações, janelas e agregações; validar com conhecimento prático de surfe.
 
 ## Fase 08 — Automação
