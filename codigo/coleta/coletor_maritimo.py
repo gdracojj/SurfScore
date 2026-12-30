@@ -31,6 +31,8 @@ def coletar_previsoes_dos_pontos(pontos: list[dict[str, Any]]) -> list[dict[str,
                     "id_ponto": ponto["id_ponto"],
                     "estado": "falha",
                     "status_http": None,
+                    "numero_tentativa": None,
+                    "coletado_em": None,
                     "resposta_original_json": None,
                     "mensagem_erro": str(erro),
                 }
@@ -44,6 +46,8 @@ def coletar_previsoes_dos_pontos(pontos: list[dict[str, Any]]) -> list[dict[str,
                     "id_ponto": ponto["id_ponto"],
                     "estado": "falha",
                     "status_http": None,
+                    "numero_tentativa": None,
+                    "coletado_em": None,
                     "resposta_original_json": None,
                     "mensagem_erro": str(erro),
                 }
@@ -51,7 +55,7 @@ def coletar_previsoes_dos_pontos(pontos: list[dict[str, Any]]) -> list[dict[str,
             continue
 
         # Percorre todos os corpos HTTP para manter tentativas repetidas na camada Bruta.
-        for status_http, payload in tentativas:
+        for numero_tentativa, status_http, coletado_em, payload in tentativas:
             # Se o status indicar falha, preserva o JSON e registra o erro da fonte.
             if status_http >= 400:
                 registrador.error("API Marinha retornou HTTP %s para %s", status_http, ponto["id_ponto"])
@@ -60,6 +64,8 @@ def coletar_previsoes_dos_pontos(pontos: list[dict[str, Any]]) -> list[dict[str,
                         "id_ponto": ponto["id_ponto"],
                         "estado": "falha_http",
                         "status_http": status_http,
+                        "numero_tentativa": numero_tentativa,
+                        "coletado_em": coletado_em,
                         "resposta_original_json": payload,
                         "mensagem_erro": f"A API Marinha retornou HTTP {status_http}",
                     }
@@ -72,6 +78,8 @@ def coletar_previsoes_dos_pontos(pontos: list[dict[str, Any]]) -> list[dict[str,
                         "id_ponto": ponto["id_ponto"],
                         "estado": "sucesso",
                         "status_http": status_http,
+                        "numero_tentativa": numero_tentativa,
+                        "coletado_em": coletado_em,
                         "resposta_original_json": payload,
                         "mensagem_erro": None,
                     }
