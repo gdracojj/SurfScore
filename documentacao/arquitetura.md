@@ -23,7 +23,7 @@ Coleta Python -----> bruto_execucao_coleta
 
 As variáveis meteorológicas são alinhadas por praia e horário previsto e gravadas nas colunas meteorológicas de `tratado_previsao_maritima`.
 
-O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP originais em `bruto_resposta_meteorologica`. Respostas de erro HTTP são mantidas; falhas de transporte sem status ficam no resultado do coletor para atualização dos metadados da execução.
+O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP em `bruto_resposta_meteorologica`. Se o corpo não for JSON, `resposta_original_json` recebe um envelope com `tipo_payload`, `tipo_conteudo` e `corpo_original_textual`, mantendo o status HTTP e o texto recebido. Falhas de transporte sem status ficam no resultado do coletor para atualização dos metadados da execução.
 
 As séries meteorológicas são expandidas e alinhadas às marinhas por `id_ponto`, `id_execucao_previsao` e `previsto_em`. A junção mantém todas as linhas marinhas e deixa medidas meteorológicas nulas quando não há horário correspondente.
 
@@ -33,7 +33,7 @@ A validação meteorológica confere unidades, presença e comprimento dos array
 
 ### Bruta
 
-Preserva cada resposta original em JSON. Cada registro identifica praia, execução, horário de coleta e status HTTP. Respostas com erro também ficam registradas. Nenhuma resposta será sobrescrita por execução posterior.
+Preserva cada resposta em JSON. Para um corpo JSON, guarda o payload; para um corpo não JSON, guarda um envelope com o texto e o tipo de conteúdo originais. Cada registro identifica praia, execução, horário de coleta e status HTTP. Respostas com erro também ficam registradas. Nenhuma resposta será sobrescrita por execução posterior.
 
 ### Tratada (equivalente à camada Silver)
 
