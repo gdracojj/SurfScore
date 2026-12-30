@@ -47,22 +47,19 @@ A documentação oficial da API Marinha define a direção das ondas como o rumo
 - Nota 10 significa ideal segundo o perfil e os limites aprovados; não é uma afirmação universal de que todo surfista considerará a condição perfeita.
 - Validar pesos e limites com observações e conhecimento prático por praia antes do uso operacional.
 
-## Aprovação necessária
-
-### Aprovado
+## Parâmetros aprovados
 
 - Nota final de 0 a 10 por praia e horário.
-- Combinação de força/tamanho geral do mar, ondulação e vento.
-- 0 representa mar flat sem onda; 10 representa condição ideal segundo limites definidos.
-
-### Ainda depende de aprovação
-
-- Pesos candidatos 25/15/15/15/15/15.
-- Perfil intermediário usado para sugerir faixas.
-- Faixas de altura e período, setores de swell e vento e limite numérico de mar flat.
-- Regra de nota nula quando qualquer entrada necessária estiver ausente.
-
-Não implementar os parâmetros pendentes até receber aprovação explícita.
+- Pesos 25/15/15/15/15/15 para altura total, altura/período/direção da ondulação e velocidade/direção do vento.
+- Perfil intermediário para interpretar as faixas candidatas de condição.
+- Faixas de altura total e swell: nota 0 abaixo de 0,3 m ou acima de 2,5 m; nota 10 entre 0,8 e 1,5 m.
+- Faixa de período do swell: nota 0 abaixo de 6 s ou acima de 18 s; nota 10 entre 8 e 14 s.
+- Direção do swell: nota 10 até 45° da orientação e nota 0 acima de 90°.
+- Velocidade do vento: nota 10 até 10 km/h e nota 0 a partir de 25 km/h.
+- Direção do vento: setor offshore favorecido e setor onshore com nota 0.
+- Direção do vento: nota parcial decresce linearmente com a distância angular circular, de 10 no rumo offshore a 0 no rumo onshore; ventos cross-shore ficam entre esses extremos.
+- Interpolação linear entre faixas de nota 0 e 10, com platô na faixa máxima.
+- Nota 0 para altura total abaixo de 0,3 m quando as entradas necessárias estão disponíveis; nota nula se faltar qualquer entrada necessária.
 
 ## Fontes
 
