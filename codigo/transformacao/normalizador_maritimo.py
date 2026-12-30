@@ -27,7 +27,6 @@ VARIAVEIS_MARINHAS_ADICIONAIS = (
     "secondary_swell_wave_period",
 )
 
-
 # Converte uma resposta Bruta em linhas horárias sem renomear chaves da API.
 def normalizar_series_horarias(resposta_bruta: dict[str, Any]) -> pd.DataFrame:
     # Obtém o payload original que foi lido da camada Bruta.
@@ -54,7 +53,13 @@ def extrair_variaveis_marinhas_adicionais(linha: pd.Series) -> dict[str, Any]:
     for chave_api in VARIAVEIS_MARINHAS_ADICIONAIS:
         # Inclui o valor somente quando a variável veio na resposta horária.
         if chave_api in linha.index:
-            adicionais[chave_api] = linha[chave_api]
+            valor = linha[chave_api]
+
+            # Converte ausência tabular em nulo JSON sem inventar uma medida.
+            if pd.isna(valor):
+                valor = None
+
+            adicionais[chave_api] = valor
 
     # Retorna as variáveis extras sem traduzir as chaves de origem.
     return adicionais
@@ -77,6 +82,40 @@ def converter_para_colunas_internas(quadro: pd.DataFrame) -> pd.DataFrame:
     resultado = resultado.drop(columns=colunas_adicionais_presentes)
 
     # Devolve todas as medidas tipadas com nomes internos em português.
-    return resultado.rename(columns=MAPEAMENTO_VARIAVEIS)
+    resultado = resultado.rename(columns=MAPEAMENTO_VARIAVEIS)
+
+    # Garante colunas tipadas ausentes como nulos para manter esquema consistente entre respostas.
+    colunas_tratadas = [
+        "altura_onda_m",
+        "direcao_onda_graus",
+        "periodo_onda_s",
+        "altura_onda_de_vento_m",
+        "altura_ondulacao_m",
+        "direcao_ondulacao_graus",
+        "periodo_ondulacao_s",
+        "periodo_pico_ondulacao_s",
+        "altura_ondulacao_secundaria_m",
+    ]
+    for coluna in colunas_tratadas:
+        # Adiciona a coluna somente quando a API não a incluiu nesta resposta.
+        if coluna not in resultado.columns:
+            resultado[coluna] = None
+
+    # Substitui NaN e NaT por None para persistência SQL, preservando ausências como nulos.
+    resultado = resultado.astype(object).where(pd.notna(resultado), None)
+
+    # Devolve as colunas internas sem preencher lacunas com valores estimados.
+    return resultado
 
 
+# Padroniza horários em UTC e mantém unidades marinhas métricas nas colunas.
+def padronizar_timestamps_e_unidades(quadro: pd.DataFrame) -> pd.DataFrame:
+    # Copia o DataFrame para manter imutável o resultado da etapa anterior.
+    resultado = quadro.copy()
+
+    # Interpreta horários sem fuso como UTC e converte horários com fuso para UTC.
+    resultado["previsto_em"] = pd.to_datetime(resultado["previsto_em"], utc=True)
+    resultado["coletado_em"] = pd.to_datetime(resultado["coletado_em"], utc=True)
+
+    # Devolve medidas nas unidades métricas já solicitadas explicitamente à API.
+    return resultado
