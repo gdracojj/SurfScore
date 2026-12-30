@@ -29,19 +29,27 @@ O banco MySQL chama-se `waveview`. Consulte a [arquitetura](documentacao/arquite
 
 ## Tecnologias
 
-Python, Requests ou HTTPX, Pandas, MySQL, SQL, Docker e Git/GitHub. Airflow será avaliado na etapa de orquestração; Power BI entra na etapa de visualização.
+Python, Requests, Pandas, MySQL, SQL, Docker e Git/GitHub. A visualização é uma aplicação web local; não exige conta de Power BI, serviço externo ou dependência adicional de interface.
 
 ## Estado
 
-O esquema, os coletores e as transformações estão implementados. A inicialização local do MySQL está descrita abaixo; a execução depende de Docker e não apaga o volume persistente ao reiniciar.
+O esquema, os coletores, as transformações e a visualização local estão implementados. A primeira abertura de um clone vazio mostra como iniciar a coleta.
 
 ## Execução
 
-### Banco local
+### Aplicação local
 
 1. Copie `.env.example` para `.env` e substitua as duas senhas por valores locais fortes.
-2. Inicie o banco com `docker compose up -d banco`.
-3. Aguarde `docker compose ps` indicar o estado `healthy`.
-4. Para executar Python no host com essas variáveis, carregue `.env` no shell (`set -a; . ./.env; set +a`) e use `.venv/bin/python`.
+2. Inicie banco e aplicação com `docker compose up -d --build`.
+3. Aguarde `docker compose ps` indicar `healthy` para o banco e `running` para a aplicação.
+4. Abra <http://127.0.0.1:8765> no navegador.
+5. Em uma instalação nova, clique em **Coletar previsões agora**. A coleta consulta as APIs públicas Marinha e Meteorológica, preserva as respostas Brutas e grava as previsões Tratadas.
+6. Para atualizar os dados, clique no mesmo botão. Também é possível executar a coleta no terminal com `docker compose run --rm aplicacao python -m codigo.coleta.executar_pipeline`.
 
-As definições, migrações, privilégios mínimos da aplicação e cadastro dos oito pontos são executados automaticamente somente na primeira inicialização de um volume MySQL vazio. Alterar os arquivos depois não reaplica SQL no volume existente. O serviço publica a porta apenas em `127.0.0.1`; não use as credenciais de desenvolvimento em produção.
+O painel mostra ranking por horário e previsões para 6, 12, 24 ou 48 horas. Os horários são exibidos em UTC. O servidor não carrega scripts, fontes ou imagens externas. Docker publica a porta do painel somente em `127.0.0.1`.
+
+### Banco local
+
+O serviço MySQL fica disponível no host em `127.0.0.1:3307`. Para executar Python no host com as variáveis definidas em `.env`, carregue o arquivo no shell (`set -a; . ./.env; set +a`) e use `.venv/bin/python`.
+
+As definições, migrações, privilégios mínimos da aplicação e cadastro dos oito pontos são executados automaticamente somente na primeira inicialização de um volume MySQL vazio. Alterar os arquivos depois não reaplica SQL no volume existente. O volume persiste ao reiniciar os serviços. Não use as credenciais de desenvolvimento em produção.
