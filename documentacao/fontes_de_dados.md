@@ -45,9 +45,9 @@ Os padrões da API são km/h, °C e mm. O cliente deve enviar esses parâmetros 
 
 ## Parâmetros meteorológicos da coleta
 
-O cliente solicita `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m` e `precipitation` em `hourly`, com `timezone=GMT`, timestamps ISO 8601, temperatura em Celsius, vento em km/h e precipitação em mm. A seleção de célula usa `cell_selection=sea` para acompanhar a referência oceânica usada na coleta marinha. A seleção automática de modelos da Open-Meteo pode combinar modelos e resoluções diferentes; a resposta deve preservar coordenadas efetivas, modelo e unidades para validação posterior.
+O cliente solicita `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m` e `precipitation` em `hourly`, com `timezone=GMT`, timestamps ISO 8601, temperatura em Celsius, vento em km/h e precipitação em mm. A seleção de célula usa `cell_selection=sea` para acompanhar a referência oceânica usada na coleta marinha. A seleção automática de modelos da Open-Meteo pode combinar modelos e resoluções diferentes. A resposta informa coordenadas efetivas, elevação, fuso, deslocamento UTC e `hourly_units`; o payload bruto preserva esses metadados. O modelo é solicitado em modo automático (seleção Best Match), mas o JSON genérico não identifica necessariamente cada modelo componente. O WaveView registra a política solicitada e não atribui um modelo efetivo que a API não informou.
 
-Documentação oficial: <https://open-meteo.com/en/docs>. A API informa que variáveis e cobertura podem variar por modelo; a integração mantém valores ausentes e valida `hourly_units` e disponibilidade na tarefa 44.
+Documentação oficial: <https://open-meteo.com/en/docs>. A API informa que variáveis e cobertura podem variar por modelo; a integração mantém valores ausentes e valida `hourly_units`, arrays horários e coordenadas efetivas na tarefa 44.
 
 ## Limitações e proveniência
 
