@@ -205,3 +205,36 @@ def validar_tipos_e_intervalos(quadro: pd.DataFrame) -> list[dict[str, Any]]:
 
     # Devolve as ocorrências para a etapa de persistência e qualidade.
     return inconsistencias
+
+
+# Remove cópias idênticas e impede chaves de previsão com valores conflitantes.
+def remover_duplicidades_de_previsoes(quadro: pd.DataFrame) -> pd.DataFrame:
+    # Define o grão aprovado para uma previsão da camada Tratada.
+    chaves_grao = ("id_ponto", "previsto_em", "id_execucao_previsao")
+
+    # Exige todas as colunas que identificam unicamente uma previsão.
+    colunas_ausentes = [coluna for coluna in chaves_grao if coluna not in quadro.columns]
+    if colunas_ausentes:
+        # Interrompe a transformação se a chave de grão estiver incompleta.
+        raise ValueError(f"Colunas obrigatórias ausentes para unicidade: {colunas_ausentes}")
+
+    # Detecta todas as linhas que compartilham a chave de grão.
+    mascara_duplicadas = quadro.duplicated(subset=list(chaves_grao), keep=False)
+
+    # Verifica se as repetições representam exatamente o mesmo conteúdo.
+    if mascara_duplicadas.any():
+        # Agrupa as linhas repetidas para comparar seus valores completos.
+        for _, grupo in quadro.loc[mascara_duplicadas].groupby(list(chaves_grao), dropna=False, sort=False):
+            # Mantém a primeira linha como referência para a comparação do grupo.
+            referencia = grupo.iloc[[0]].reset_index(drop=True)
+
+            # Rejeita valores conflitantes para impedir escolha silenciosa de uma previsão.
+            if any(
+                not referencia.equals(grupo.iloc[[posicao]].reset_index(drop=True))
+                for posicao in range(1, len(grupo))
+            ):
+                # Informa que a mesma chave de previsão contém conteúdos diferentes.
+                raise ValueError("Chave de previsão duplicada com valores conflitantes")
+
+    # Retém uma cópia de cada chave sem reordenar as previsões.
+    return quadro.drop_duplicates(subset=list(chaves_grao), keep="first").copy()
