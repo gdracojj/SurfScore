@@ -72,3 +72,5 @@ documentacao/     arquitetura, modelo relacional, fontes, padrões, decisões e 
 ```
 
 A transformação converte horários da API para UTC e solicita as medidas marinhas em unidades métricas, preservando esses padrões na camada Tratada.
+
+Quando uma variável horária vier ausente ou nula, a transformação mantém `NULL` na coluna correspondente. Não interpola nem substitui valores ausentes por zero. Para variáveis adicionais, mantém a chave de origem no JSON e representa valores ausentes como `null`.
