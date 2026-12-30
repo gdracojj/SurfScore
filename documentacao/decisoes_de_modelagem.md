@@ -1,5 +1,7 @@
 # Decisões de modelagem
 
+O esquema físico aprovado está descrito no [modelo relacional](modelo_relacional.md).
+
 ## Decisões aprovadas
 
 - Um único banco MySQL chamado `waveview`.
