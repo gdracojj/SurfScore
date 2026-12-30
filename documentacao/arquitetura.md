@@ -51,7 +51,7 @@ O verificador de qualidade devolve quantidade de linhas, ausências por variáve
 
 ### Analítica (equivalente à camada Gold)
 
-Consolida por praia, horário previsto e execução, preservando versões históricas. Pode expor indicadores e agregações sem aplicar limites de surfe ainda não aprovados. O Surf Score só será calculado depois da definição aprovada dos pesos, limites e tratamento de dados ausentes.
+Consolida por praia, horário previsto e execução, preservando versões históricas. O cálculo aprovado produz `nota_surfe_0_10`, combinando altura total da onda, altura/período/direção da ondulação e vento. Se faltar uma entrada necessária, a nota fica nula; ordenação e janelas são etapas posteriores.
 
 ## Persistência inicial
 
