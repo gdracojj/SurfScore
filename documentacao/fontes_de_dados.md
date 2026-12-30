@@ -1,0 +1,52 @@
+# Fontes de dados
+
+Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As colunas internas do WaveView usam nomes em português. As respostas Brutas permanecem exatamente como foram recebidas.
+
+## API Marinha da Open-Meteo
+
+- Endpoint: `https://marine-api.open-meteo.com/v1/marine`
+- Uso: fonte principal para ondas e ondulação.
+- Documentação: <https://open-meteo.com/en/docs/marine-weather-api>
+
+| Chave da API | Coluna interna ou destino | Unidade |
+|---|---|---|
+| `wave_height` | `altura_onda_m` | m |
+| `wave_direction` | `direcao_onda_graus` | ° |
+| `wave_period` | `periodo_onda_s` | s |
+| `wave_peak_period` | `variaveis_adicionais` | s |
+| `wind_wave_height` | `altura_onda_de_vento_m` | m |
+| `wind_wave_direction` | `variaveis_adicionais` | ° |
+| `wind_wave_period` | `variaveis_adicionais` | s |
+| `swell_wave_height` | `altura_ondulacao_m` | m |
+| `swell_wave_direction` | `direcao_ondulacao_graus` | ° |
+| `swell_wave_period` | `periodo_ondulacao_s` | s |
+| `swell_wave_peak_period` | `periodo_pico_ondulacao_s` | s |
+| `secondary_swell_wave_height` | `altura_ondulacao_secundaria_m` | m |
+| `secondary_swell_wave_direction` | `variaveis_adicionais` | ° |
+| `secondary_swell_wave_period` | `variaveis_adicionais` | s |
+
+`variaveis_adicionais` é um objeto JSON indexado pelos nomes originais da API. Isso mantém a correspondência com a fonte e facilita adicionar componentes marinhos sem criar uma coluna por variável esparsa.
+
+## API Meteorológica da Open-Meteo
+
+- Endpoint: `https://api.open-meteo.com/v1/forecast`
+- Uso: complementar os dados marinhos após a primeira versão da coleta oceânica.
+- Documentação: <https://open-meteo.com/en/docs>
+
+| Chave da API | Coluna em `tratado_previsao_maritima` | Unidade | Observação |
+|---|---|---|---|
+| `wind_speed_10m` | `velocidade_vento_10m_kmh` | km/h | Velocidade do vento a 10 m |
+| `wind_direction_10m` | `direcao_vento_10m_graus` | ° | Direção do vento a 10 m |
+| `wind_gusts_10m` | `rajadas_vento_10m_kmh` | km/h | Máximo da hora anterior |
+| `temperature_2m` | `temperatura_2m_c` | °C | Temperatura a 2 m |
+| `precipitation` | `precipitacao_mm` | mm | Acumulado da hora anterior |
+
+Os padrões da API são km/h, °C e mm. O cliente deve enviar esses parâmetros de unidade explicitamente e conferir `hourly_units` na resposta. A disponibilidade pode variar conforme o modelo consultado.
+
+## Limitações e proveniência
+
+As respostas são previsões modeladas em escala espacial, não medições exatas da arrebentação em cada pico. Cada coleta deverá preservar horário, coordenadas solicitadas, coordenadas efetivas, parâmetros da requisição e modelo/origem disponibilizados pela API. A interpretação também deverá considerar resolução espacial e diferenças entre previsão e observação local.
+
+## Cadastro geográfico
+
+As coordenadas de `configuracao/pontos.json` vêm de estações de amostragem de água do INEA; são referências costeiras, não necessariamente picos exatos de surfe. As células retornadas pela API Marinha foram registradas por praia usando `cell_selection=sea`; duas praias podem compartilhar uma célula de modelo. Orientações de costa são direções cardeais estimadas por fontes de previsão de surfe e precisam de validação prática. Para Prainha, foi registrado sul conforme decisão do usuário, apesar da divergência entre fontes.

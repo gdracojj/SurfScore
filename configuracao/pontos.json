@@ -1,0 +1,181 @@
+{
+  "fonte": {
+    "nome": "Instituto Estadual do Ambiente (INEA), Coordenadas Geográficas das Estações de Amostragem de Praias",
+    "url": "https://www.inea.rj.gov.br/wp-content/uploads/2018/12/Coordenadas-Geogr%C3%A1ficas-das-Esta%C3%A7%C3%B5es-de-Amostragem-Praias.pdf",
+    "observacao_coordenadas": "As coordenadas abaixo são estações oficiais de amostragem de água associadas às praias; não representam necessariamente o pico de surfe."
+  },
+  "selecao_celula_maritima": "sea",
+  "estado_validacao_celulas_maritimas": "validado em 2026-12-28 para as oito praias com criterio_selecao_api=sea",
+  "praias": [
+    {
+      "id_ponto": "S001",
+      "nome": "Arpoador",
+      "municipio": "Rio de Janeiro",
+      "latitude": -22.98944444,
+      "longitude": -43.19166667,
+      "orientacao_costa": "SE",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/arpoador-rio"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA AR000",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.0,
+        "longitude_celula": -43.166656,
+        "elevacao_m": 5.0
+      }
+    },
+    {
+      "id_ponto": "S002",
+      "nome": "Barra da Tijuca",
+      "municipio": "Rio de Janeiro",
+      "latitude": -23.01169167,
+      "longitude": -43.33515,
+      "orientacao_costa": "S",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/barra-da-tijuca-rio"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA BD007",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.33333,
+        "elevacao_m": 0.0
+      }
+    },
+    {
+      "id_ponto": "S003",
+      "nome": "São Conrado",
+      "municipio": "Rio de Janeiro",
+      "latitude": -23.00000556,
+      "longitude": -43.25752778,
+      "orientacao_costa": "S",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/sao-conrado-rio"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA GV001",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.25,
+        "elevacao_m": 0.0
+      }
+    },
+    {
+      "id_ponto": "S004",
+      "nome": "Prainha",
+      "municipio": "Rio de Janeiro",
+      "latitude": -23.04111111,
+      "longitude": -43.505,
+      "orientacao_costa": "S",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/prainha-rio",
+        "https://www.surfbooking.eu/surf/zone-br-rio-de-janeiro/sp-br-prainha?lang=pt&pais=BR"
+      ],
+      "observacao_orientacao": "S registrado conforme decisão do usuário; orientação local ainda deve ser validada com conhecimento prático de surfe.",
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA PN000",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.5,
+        "elevacao_m": 0.0
+      }
+    },
+    {
+      "id_ponto": "S005",
+      "nome": "Grumari",
+      "municipio": "Rio de Janeiro",
+      "latitude": -23.04972222,
+      "longitude": -43.53055556,
+      "orientacao_costa": "S",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/grumari-rio"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA GM000",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.5,
+        "elevacao_m": 0.0
+      }
+    },
+    {
+      "id_ponto": "S006",
+      "nome": "Itacoatiara",
+      "municipio": "Niterói",
+      "latitude": -22.97583333,
+      "longitude": -43.03055556,
+      "orientacao_costa": "SE",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/itacoatiara-niteroi"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA IA000",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.0,
+        "elevacao_m": 4.0
+      }
+    },
+    {
+      "id_ponto": "S007",
+      "nome": "Itaúna",
+      "municipio": "Saquarema",
+      "latitude": -22.93645278,
+      "longitude": -42.48559167,
+      "orientacao_costa": "SE",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/itauna-saquarema"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA SQ004",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -22.916664,
+        "longitude_celula": -42.5,
+        "elevacao_m": 0.0
+      }
+    },
+    {
+      "id_ponto": "S008",
+      "nome": "Recreio",
+      "municipio": "Rio de Janeiro",
+      "latitude": -23.01275,
+      "longitude": -43.37999444,
+      "orientacao_costa": "S",
+      "fonte_orientacao": [
+        "https://www.ondesurfar.com/praia/recreio-rio"
+      ],
+      "ativo": true,
+      "estacao_origem_coordenadas": "INEA BD003",
+      "validacao_celula_maritima": {
+        "estado": "validada",
+        "validada_em": "2026-12-28",
+        "criterio_selecao_api": "sea",
+        "latitude_celula": -23.083332,
+        "longitude_celula": -43.416656,
+        "elevacao_m": 0.0
+      }
+    }
+  ]
+}

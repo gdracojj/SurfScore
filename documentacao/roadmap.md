@@ -1,0 +1,52 @@
+# Roadmap
+
+As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão concluídas e validadas.
+
+## Fase 01 — Planejamento e estrutura
+
+- [x] Tarefa 01 — Criar o repositório WaveView no GitHub (`gdracojj/waveview`, privado).
+- [x] Tarefa 02 — Criar a estrutura local de diretórios em português.
+- [x] Tarefa 03 — Criar `README.md`.
+- [x] Tarefa 04 — Documentar as camadas de dados.
+- [x] Tarefa 05 — Documentar fontes e variáveis.
+- [x] Tarefa 06 — Definir padrões de idioma, nomenclatura e organização.
+
+## Fase 02 — Cadastro geográfico
+
+- [x] Tarefa 07 — Pesquisar coordenadas das oito praias em estações oficiais de amostragem do INEA.
+- [x] Tarefa 08 — Validar as oito coordenadas com `cell_selection=sea`; registrar as células retornadas. Prainha e Grumari compartilham uma célula de modelo.
+- [x] Tarefa 09 — Pesquisar e registrar orientações S/SE; Prainha definida como S conforme decisão do usuário.
+- [x] Tarefa 10 — Criar `configuracao/pontos.json` com proveniência.
+- [x] Tarefa 11 — Validar estrutura, IDs e coordenadas do cadastro.
+
+## Fase 03 — Modelagem do banco MySQL
+
+- [ ] Tarefas 12–20 — Criar banco, tabelas, chaves, índices, restrições e documentação relacional. Definido: banco `waveview`, nomes internos em português, camadas lógicas com prefixos `bruto_`, `tratado_` e `analitico_`, JSON para variáveis marinhas extras e colunas meteorológicas anuláveis na tabela tratada. A relação entre execução e fontes ainda precisa de decisão.
+
+## Fase 04 — Coleta
+
+- [ ] Tarefas 21–30 — Preparar ambiente e dependências; implementar cliente HTTP; ler os pontos ativos; coletar previsões; tratar erros, tempo limite e novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
+
+## Fase 05 — Camada Tratada
+
+- [ ] Tarefas 31–39 — Ler respostas JSON, expandir séries horárias, padronizar horários e unidades, tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
+
+## Fase 06 — Integração meteorológica
+
+- [ ] Tarefas 40–44 — Integrar a API Meteorológica; coletar vento, rajadas, temperatura e precipitação; alinhar por praia e horário; validar a integração.
+
+## Fase 07 — Camada Analítica e Surf Score
+
+- [ ] Tarefas 45–52 — Propor critérios e parâmetros por praia; aguardar aprovação de pesos e limites; calcular Surf Score; criar classificações, janelas e agregações; validar com conhecimento prático de surfe.
+
+## Fase 08 — Automação
+
+- [ ] Tarefas 53–59 — Criar arquivos Docker, automatizar execução, avaliar Airflow e implementar monitoramento e registros estruturados.
+
+## Fase 09 — Visualização
+
+- [ ] Tarefas 60–65 — Criar painel com condições, classificação de praias, séries de ondulação, comparação, histórico e mapa.
+
+## Fase 10 — Qualidade e evolução
+
+- [ ] Tarefas 66–73 — Implementar testes automatizados, completar documentação, avaliar confiabilidade, planejar expansão geográfica e estudar evolução estatística do Surf Score.

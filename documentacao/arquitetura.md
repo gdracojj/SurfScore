@@ -1,0 +1,70 @@
+# Arquitetura do WaveView
+
+## Visão geral
+
+O pipeline WaveView coleta previsões da API Marinha para cada ponto ativo, preserva cada resposta e execução e prepara as informações em três camadas lógicas dentro do banco MySQL `waveview`.
+
+```text
+API Marinha da Open-Meteo
+          |
+          v
+Coleta Python -----> bruto_execucao_coleta
+          |
+          +---------> bruto_resposta_maritima (JSON original)
+                              |
+                              v
+                 tratado_previsao_maritima
+                              |
+                              v
+                    Consultas analíticas
+```
+
+A API Meteorológica será incorporada depois da primeira versão da coleta marinha. Suas variáveis serão alinhadas por praia e horário previsto e gravadas nas colunas meteorológicas de `tratado_previsao_maritima`.
+
+## Camadas
+
+### Bruta
+
+Preserva cada resposta original em JSON. Cada registro identifica praia, execução, horário de coleta e status HTTP. Respostas com erro também ficam registradas. Nenhuma resposta será sobrescrita por execução posterior.
+
+### Tratada (equivalente à camada Silver)
+
+Expande séries horárias em registros tabulares; padroniza horários em UTC e unidades; preserva ausências como `NULL`; valida tipos; e registra inconsistências. Sua unicidade é uma praia, um horário previsto e uma execução.
+
+### Analítica (equivalente à camada Gold)
+
+Consolida por praia, horário previsto e execução, preservando versões históricas. Pode expor indicadores e agregações sem aplicar limites de surfe ainda não aprovados. O Surf Score só será calculado depois da definição aprovada dos pesos, limites e tratamento de dados ausentes.
+
+## Persistência inicial
+
+Tabelas planejadas:
+
+- `tratado_dimensao_ponto`
+- `bruto_execucao_coleta`
+- `bruto_resposta_maritima`
+- `tratado_previsao_maritima`
+
+`tratado_previsao_maritima` terá colunas tipadas para as variáveis principais e meteorológicas. Variáveis marinhas adicionais ficarão em `variaveis_adicionais` (`JSON`). A API Meteorológica preencherá suas colunas somente depois da etapa 06; até lá elas serão anuláveis.
+
+O banco `waveview` usa uma única base e três camadas lógicas identificadas pelos prefixos `bruto_`, `tratado_` e `analitico_`. No MySQL, `SCHEMA` é sinônimo de `DATABASE`; portanto, os prefixos nomeiam as camadas dentro do mesmo banco.
+
+## Qualidade e proveniência
+
+- Registrar início, fim, resultado, parâmetros e identificador UUID de cada execução.
+- Preservar respostas originais, status HTTP e histórico de previsões.
+- Guardar a origem/modelo informado pela API quando disponível.
+- Distinguir previsão modelada de observação local da arrebentação.
+- Registrar coordenadas solicitadas e coordenadas efetivas da célula retornada.
+- Tratar falhas por praia sem perder o estado geral da execução.
+
+## Organização dos arquivos
+
+```text
+configuracao/     cadastro dos pontos e configurações
+dados/            dados locais nas camadas bruta, tratada e analítica
+banco/            definições, migrações e consultas SQL
+codigo/           coleta, transformação, análise e utilitários Python
+testes/           testes automatizados
+cadernos/         exploração e prototipação
+documentacao/     arquitetura, fontes, padrões, decisões e roteiro
+```
