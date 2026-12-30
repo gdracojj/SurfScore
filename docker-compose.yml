@@ -1,0 +1,36 @@
+services:
+  banco:
+    image: mysql:8.4.13
+    container_name: waveview_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waveview}
+      MYSQL_USER: ${MYSQL_USER:?Copie .env.example para .env e defina MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD em .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD em .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - dados_mysql:/var/lib/mysql
+      - ./banco/definicoes/001_criar_banco.sql:/docker-entrypoint-initdb.d/001_criar_banco.sql:ro
+      - ./banco/definicoes/002_criar_tabela_dimensao_ponto.sql:/docker-entrypoint-initdb.d/002_criar_tabela_dimensao_ponto.sql:ro
+      - ./banco/definicoes/003_criar_tabela_execucao_coleta.sql:/docker-entrypoint-initdb.d/003_criar_tabela_execucao_coleta.sql:ro
+      - ./banco/definicoes/004_criar_tabela_resposta_maritima.sql:/docker-entrypoint-initdb.d/004_criar_tabela_resposta_maritima.sql:ro
+      - ./banco/definicoes/005_criar_tabela_previsao_maritima.sql:/docker-entrypoint-initdb.d/005_criar_tabela_previsao_maritima.sql:ro
+      - ./banco/definicoes/006_criar_tabela_resposta_meteorologica.sql:/docker-entrypoint-initdb.d/006_criar_tabela_resposta_meteorologica.sql:ro
+      - ./banco/migracoes/001_definir_chaves_primarias_e_estrangeiras.sql:/docker-entrypoint-initdb.d/101_definir_chaves_primarias_e_estrangeiras.sql:ro
+      - ./banco/migracoes/002_criar_indices_temporais.sql:/docker-entrypoint-initdb.d/102_criar_indices_temporais.sql:ro
+      - ./banco/migracoes/003_adicionar_restricoes_integridade.sql:/docker-entrypoint-initdb.d/103_adicionar_restricoes_integridade.sql:ro
+      - ./banco/migracoes/004_idempotencia_respostas_brutas.sql:/docker-entrypoint-initdb.d/104_idempotencia_respostas_brutas.sql:ro
+      - ./banco/migracoes/005_integridade_respostas_meteorologicas.sql:/docker-entrypoint-initdb.d/105_integridade_respostas_meteorologicas.sql:ro
+      - ./banco/definicoes/007_cadastrar_pontos.sql:/docker-entrypoint-initdb.d/110_cadastrar_pontos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\\"$${MYSQL_ROOT_PASSWORD}\\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  dados_mysql:
+    name: waveview_mysql_dados
