@@ -43,6 +43,12 @@ Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As 
 
 Os padrões da API são km/h, °C e mm. O cliente deve enviar esses parâmetros de unidade explicitamente e conferir `hourly_units` na resposta. A disponibilidade pode variar conforme o modelo consultado.
 
+## Parâmetros meteorológicos da coleta
+
+O cliente solicita `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m` e `precipitation` em `hourly`, com `timezone=GMT`, timestamps ISO 8601, temperatura em Celsius, vento em km/h e precipitação em mm. A seleção de célula usa `cell_selection=sea` para acompanhar a referência oceânica usada na coleta marinha. A seleção automática de modelos da Open-Meteo pode combinar modelos e resoluções diferentes; a resposta deve preservar coordenadas efetivas, modelo e unidades para validação posterior.
+
+Documentação oficial: <https://open-meteo.com/en/docs>. A API informa que variáveis e cobertura podem variar por modelo; a integração mantém valores ausentes e valida `hourly_units` e disponibilidade na tarefa 44.
+
 ## Limitações e proveniência
 
 As respostas são previsões modeladas em escala espacial, não medições exatas da arrebentação em cada pico. Cada coleta deverá preservar horário, coordenadas solicitadas, coordenadas efetivas, parâmetros da requisição e modelo/origem disponibilizados pela API. A interpretação também deverá considerar resolução espacial e diferenças entre previsão e observação local.
