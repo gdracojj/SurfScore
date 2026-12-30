@@ -62,7 +62,7 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 41 — Implementar cliente da API Meteorológica com parâmetros horários, unidades métricas e timeout/repetições.
 - [x] Tarefa 42 — Coletar respostas meteorológicas por ponto e preservá-las na camada Bruta com idempotência.
 - [x] Tarefa 43 — Alinhar variáveis meteorológicas e marinhas por praia, execução e horário previsto.
-- [ ] Tarefa 44 — Validar unidades, disponibilidade por modelo, coordenadas efetivas e proveniência meteorológica.
+- [x] Tarefa 44 — Validar unidades, variáveis e arrays horários, coordenadas efetivas e proveniência meteorológica.
 
 ## Fase 07 — Camada Analítica e Surf Score
 
