@@ -25,7 +25,7 @@ O cadastro e a proveniência geográfica estão em [configuracao/pontos.json](co
 - **Tratada (`tratado_`):** séries horárias normalizadas e validadas.
 - **Analítica (`analitico_`):** indicadores, Surf Score, classificações e agregações.
 
-O banco será MySQL, chamado `waveview`. Consulte a [arquitetura](documentacao/arquitetura.md), o [modelo relacional](documentacao/modelo_relacional.md), as [fontes de dados](documentacao/fontes_de_dados.md), os [padrões de desenvolvimento](documentacao/padroes_de_desenvolvimento.md), as [decisões de modelagem](documentacao/decisoes_de_modelagem.md) e o [roadmap](documentacao/roadmap.md).
+O banco MySQL chama-se `waveview`. Consulte a [arquitetura](documentacao/arquitetura.md), o [modelo relacional](documentacao/modelo_relacional.md), as [fontes de dados](documentacao/fontes_de_dados.md), os [padrões de desenvolvimento](documentacao/padroes_de_desenvolvimento.md), as [decisões de modelagem](documentacao/decisoes_de_modelagem.md) e o [roadmap](documentacao/roadmap.md).
 
 ## Tecnologias
 
@@ -33,8 +33,15 @@ Python, Requests ou HTTPX, Pandas, MySQL, SQL, Docker e Git/GitHub. Airflow ser�
 
 ## Estado
 
-A estrutura e as fases geográficas estão documentadas. O esquema MySQL, a coleta Python, as transformações e os indicadores ainda serão implementados conforme o roadmap.
+O esquema, os coletores e as transformações estão implementados. A inicialização local do MySQL está descrita abaixo; a execução depende de Docker e não apaga o volume persistente ao reiniciar.
 
 ## Execução
 
-As instruções de instalação e execução serão adicionadas junto ao primeiro coletor funcional.
+### Banco local
+
+1. Copie `.env.example` para `.env` e substitua as duas senhas por valores locais fortes.
+2. Inicie o banco com `docker compose up -d banco`.
+3. Aguarde `docker compose ps` indicar o estado `healthy`.
+4. Para executar Python no host com essas variáveis, carregue `.env` no shell (`set -a; . ./.env; set +a`) e use `.venv/bin/python`.
+
+As definições, migrações e cadastro dos oito pontos são executados automaticamente somente na primeira inicialização de um volume MySQL vazio. Alterar os arquivos depois não reaplica SQL no volume existente. O serviço publica a porta apenas em `127.0.0.1`; não use as credenciais de desenvolvimento em produção.
