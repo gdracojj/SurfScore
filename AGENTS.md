@@ -46,7 +46,7 @@ O banco é um único MySQL chamado `waveview`. As camadas são lógicas e os nom
 ## Modelo inicial
 
 - `tratado_dimensao_ponto`: `id_ponto`, `nome_ponto`, `municipio`, `latitude`, `longitude`, `orientacao_costa`, `ativo`
-- `bruto_execucao_coleta`: `id_execucao_previsao` (UUID único por rodada do pipeline, compartilhado pelas fontes), `iniciada_em`, `finalizada_em`, `estado`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`; registrar também o estado de cada fonte
+- `bruto_execucao_coleta`: `id_execucao_previsao` (UUID único por rodada do pipeline, compartilhado pelas fontes), `iniciada_em`, `finalizada_em`, `estado`, `estado_fonte_maritima`, `estado_fonte_meteorologica`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`; o estado meteorológico fica anulável antes da etapa 06
 - `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `coletado_em`, `status_http`, `resposta_original_json`
 - `tratado_previsao_maritima`: `id_previsao`, `id_ponto`, `id_execucao_previsao`, `previsto_em`, `coletado_em`, `altura_onda_m`, `direcao_onda_graus`, `periodo_onda_s`, `altura_ondulacao_m`, `direcao_ondulacao_graus`, `periodo_ondulacao_s`, `periodo_pico_ondulacao_s`, `altura_ondulacao_secundaria_m`, `altura_onda_de_vento_m`, `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c`, `precipitacao_mm`, `variaveis_adicionais` (MySQL `JSON` para variáveis marinhas extras)
 
