@@ -28,7 +28,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 16 — Criar `tratado_previsao_maritima` com medidas marinhas e colunas meteorológicas anuláveis.
 - [x] Tarefa 17 — Definir chaves primárias e estrangeiras e garantir o grão único das previsões.
 - [x] Tarefa 18 — Criar índices temporais para acompanhar execuções e consultar previsões e respostas por horário.
-- [ ] Tarefas 19–20 — Implementar restrições de integridade e documentar o modelo relacional. Permanecem válidas as decisões aprovadas de nomes em português, camadas lógicas, JSON para variáveis marinhas extras, colunas meteorológicas anuláveis e uma UUID compartilhada por rodada do pipeline.
+- [x] Tarefa 19 — Implementar restrições de integridade para coordenadas, HTTP, cronologia e medidas não negativas.
+- [ ] Tarefa 20 — Documentar o modelo relacional. Permanecem válidas as decisões aprovadas de nomes em português, camadas lógicas, JSON para variáveis marinhas extras, colunas meteorológicas anuláveis e uma UUID compartilhada por rodada do pipeline.
 
 ## Fase 04 — Coleta
 

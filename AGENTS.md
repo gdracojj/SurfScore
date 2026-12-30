@@ -8,7 +8,7 @@ Prioridade: infraestrutura de dados confiável antes de painel ou aprendizado de
 
 ## Tecnologias
 
-Python, Requests ou HTTPX, Pandas, MySQL, SQL, Docker e Git/GitHub. Airflow será avaliado na etapa de orquestração; Power BI entra na etapa de visualização. Não antecipe ferramentas nem adicione outras sem aprovação.
+Python, Requests ou HTTPX, Pandas, MySQL 8.0.16 ou superior, SQL, Docker e Git/GitHub. Airflow será avaliado na etapa de orquestração; Power BI entra na etapa de visualização. Não antecipe ferramentas nem adicione outras sem aprovação. A versão mínima permite aplicar as restrições `CHECK` do banco.
 
 ## Idioma dos nomes
 
