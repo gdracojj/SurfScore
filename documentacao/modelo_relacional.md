@@ -9,7 +9,9 @@ O WaveView usa um único banco MySQL, `waveview`. As camadas são lógicas e usa
 ```mermaid
 erDiagram
     tratado_dimensao_ponto ||--o{ bruto_resposta_maritima : recebe
+    tratado_dimensao_ponto ||--o{ bruto_resposta_meteorologica : recebe
     bruto_execucao_coleta ||--o{ bruto_resposta_maritima : agrupa
+    bruto_execucao_coleta ||--o{ bruto_resposta_meteorologica : agrupa
     tratado_dimensao_ponto ||--o{ tratado_previsao_maritima : identifica
     bruto_execucao_coleta ||--o{ tratado_previsao_maritima : versiona
 
@@ -35,6 +37,15 @@ erDiagram
     }
     bruto_resposta_maritima {
         BIGINT id_resposta_bruta PK
+        CHAR id_execucao_previsao FK
+        CHAR id_ponto FK
+        SMALLINT numero_tentativa
+        DATETIME coletado_em
+        SMALLINT status_http
+        JSON resposta_original_json
+    }
+    bruto_resposta_meteorologica {
+        BIGINT id_resposta_meteorologica PK
         CHAR id_execucao_previsao FK
         CHAR id_ponto FK
         SMALLINT numero_tentativa
@@ -110,6 +121,20 @@ Restrição única: `(id_execucao_previsao, id_ponto, numero_tentativa)`. Reproc
 
 Falhas sem resposta HTTP são registradas no controle da execução. Respostas HTTP de erro permanecem na camada Bruta com o status e o JSON retornado.
 
+### `bruto_resposta_meteorologica`
+
+| Coluna | Tipo | Nulo | Regra |
+|---|---|---:|---|
+| `id_resposta_meteorologica` | `BIGINT UNSIGNED` | Não | Chave primária, incremento automático |
+| `id_execucao_previsao` | `CHAR(36)` | Não | Chave estrangeira para `bruto_execucao_coleta` |
+| `id_ponto` | `CHAR(4)` | Não | Chave estrangeira para `tratado_dimensao_ponto` |
+| `numero_tentativa` | `SMALLINT UNSIGNED` | Não | Número da tentativa HTTP dentro da rodada |
+| `coletado_em` | `DATETIME(3)` | Não | UTC |
+| `status_http` | `SMALLINT UNSIGNED` | Não | Entre 100 e 599 |
+| `resposta_original_json` | `JSON` | Não | Resposta original da API Meteorológica |
+
+Restrição única: `(id_execucao_previsao, id_ponto, numero_tentativa)`. Reprocessar uma rodada não duplica nem substitui a resposta meteorológica gravada para aquela tentativa.
+
 ### `tratado_previsao_maritima`
 
 | Coluna | Tipo | Nulo | Regra |
@@ -143,13 +168,13 @@ As colunas meteorológicas ficam nulas até a integração da API Meteorológica
 - As respostas marinhas e previsões tratadas referenciam o ponto e a rodada correspondentes.
 - Cada resposta Bruta é identificada por UUID, ponto e número da tentativa; reprocessamentos não criam cópias nem alteram respostas históricas.
 - Chaves estrangeiras usam `ON UPDATE RESTRICT` e `ON DELETE RESTRICT`, preservando o histórico.
-- Índices secundários: `bruto_execucao_coleta(iniciada_em)`, `bruto_resposta_maritima(coletado_em)` e `tratado_previsao_maritima(previsto_em)`. O MySQL também cria índices de suporte necessários às chaves estrangeiras.
+- Índices secundários: `bruto_execucao_coleta(iniciada_em)`, `bruto_resposta_maritima(coletado_em)`, `bruto_resposta_meteorologica(coletado_em)` e `tratado_previsao_maritima(previsto_em)`. O MySQL também cria índices de suporte necessários às chaves estrangeiras.
 - Restrições `CHECK`: latitude e longitude dentro dos intervalos geográficos, término nulo ou posterior ao início, status HTTP entre 100 e 599 e medidas físicas não negativas.
 - As restrições físicas não definem qualidade de surfe nem limites do Surf Score.
 
 ## Expansão meteorológica
 
-Na etapa 06, a camada Bruta ganhará `bruto_resposta_meteorologica`, com o mesmo contrato de `bruto_resposta_maritima`: identificador, UUID da rodada, ponto, horário UTC, status HTTP e JSON original. O estado da fonte já cabe em `bruto_execucao_coleta`; as medidas meteorológicas serão alinhadas ao ponto, horário previsto e UUID na tabela tratada.
+O estado meteorológico da fonte já cabe em `bruto_execucao_coleta`. Respostas originais ficam em `bruto_resposta_meteorologica`, com o mesmo contrato de proveniência, tentativas, status HTTP e idempotência de `bruto_resposta_maritima`; as medidas meteorológicas serão alinhadas ao ponto, horário previsto e UUID na tabela tratada.
 
 ## Filtros por camada
 
