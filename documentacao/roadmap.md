@@ -54,7 +54,7 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 36 — Validar timestamps, tipos numéricos e limites físicos gerais, retornando inconsistências sem alterar os valores.
 - [x] Tarefa 37 — Impedir duplicidades no grão da previsão e rejeitar conflitos.
 - [x] Tarefa 38 — Persistir previsões Tratadas com SQL parametrizado e comportamento idempotente.
-- [ ] Tarefa 39 — Desenvolver verificações de qualidade.
+- [x] Tarefa 39 — Relatar ausências e inconsistências da camada Tratada sem aplicar limiares não aprovados.
 
 ## Fase 06 — Integração meteorológica
 
