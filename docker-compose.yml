@@ -1,4 +1,21 @@
 services:
+  aplicacao:
+    build: .
+    container_name: waveview_aplicacao
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: banco
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waveview}
+      MYSQL_USER: ${MYSQL_USER:?Copie .env.example para .env e defina MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD em .env}
+      WAVEVIEW_WEB_PORT: 8765
+    ports:
+      - "127.0.0.1:${WAVEVIEW_WEB_PORT:-8765}:8765"
+    depends_on:
+      banco:
+        condition: service_healthy
+    command: ["python", "-m", "codigo.aplicacao.servidor_local"]
   banco:
     image: mysql:8.4.13
     container_name: waveview_mysql
@@ -26,7 +43,7 @@ services:
       - ./banco/migracoes/006_restringir_privilegios_aplicacao.sql:/docker-entrypoint-initdb.d/106_restringir_privilegios_aplicacao.sql:ro
       - ./banco/definicoes/007_cadastrar_pontos.sql:/docker-entrypoint-initdb.d/110_cadastrar_pontos.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\\"$${MYSQL_ROOT_PASSWORD}\\" --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 12
