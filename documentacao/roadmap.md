@@ -33,7 +33,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 
 ## Fase 04 — Coleta
 
-- [ ] Tarefas 21–30 — Preparar ambiente e dependências; implementar cliente HTTP; ler os pontos ativos; coletar previsões; tratar erros, tempo limite e novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
+- [x] Tarefa 21 — Criar o ambiente virtual Python local.
+- [ ] Tarefas 22–30 — Definir dependências; implementar cliente HTTP; ler os pontos ativos; coletar previsões; tratar erros, tempo limite e novas tentativas; criar UUID da execução; registrar metadados; armazenar respostas na camada Bruta.
 
 ## Fase 05 — Camada Tratada
 
