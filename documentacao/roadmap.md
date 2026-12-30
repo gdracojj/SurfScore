@@ -59,7 +59,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 ## Fase 06 — Integração meteorológica
 
 - [x] Tarefa 40 — Criar `bruto_resposta_meteorologica` com chaves, status, índice temporal e idempotência por tentativa.
-- [ ] Tarefas 41–44 — Integrar a API Meteorológica; coletar vento, rajadas, temperatura e precipitação; alinhar por praia e horário; validar a integração.
+- [x] Tarefa 41 — Implementar cliente da API Meteorológica com parâmetros horários, unidades métricas e timeout/repetições.
+- [ ] Tarefas 42–44 — Coletar variáveis por ponto; alinhar por praia e horário; validar unidades, disponibilidade e proveniência.
 
 ## Fase 07 — Camada Analítica e Surf Score
 
