@@ -5,12 +5,14 @@
 O pipeline WaveView coleta previsões da API Marinha para cada ponto ativo, preserva cada resposta e execução e prepara as informações em três camadas lógicas dentro do banco MySQL `waveview`.
 
 ```text
-API Marinha da Open-Meteo
+API Marinha da Open-Meteo            API Meteorológica da Open-Meteo
           |
           v
 Coleta Python -----> bruto_execucao_coleta
           |
           +---------> bruto_resposta_maritima (JSON original)
+          |
+          +---------> bruto_resposta_meteorologica (JSON original)
                               |
                               v
                  tratado_previsao_maritima
@@ -19,9 +21,11 @@ Coleta Python -----> bruto_execucao_coleta
                     Consultas analíticas
 ```
 
-A API Meteorológica será incorporada depois da primeira versão da coleta marinha. Suas variáveis serão alinhadas por praia e horário previsto e gravadas nas colunas meteorológicas de `tratado_previsao_maritima`.
+As variáveis meteorológicas são alinhadas por praia e horário previsto e gravadas nas colunas meteorológicas de `tratado_previsao_maritima`.
 
 O cliente meteorológico consulta cada ponto ativo e preserva respostas HTTP originais em `bruto_resposta_meteorologica`. Respostas de erro HTTP são mantidas; falhas de transporte sem status ficam no resultado do coletor para atualização dos metadados da execução.
+
+As séries meteorológicas são expandidas e alinhadas às marinhas por `id_ponto`, `id_execucao_previsao` e `previsto_em`. A junção mantém todas as linhas marinhas e deixa medidas meteorológicas nulas quando não há horário correspondente.
 
 ## Camadas
 
