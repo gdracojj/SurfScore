@@ -1,2 +1,7 @@
 # Ignora o ambiente virtual criado localmente para o projeto.
 .venv/
+
+# Mantém segredos locais fora do repositório e permite compartilhar o modelo.
+.env
+.env.*
+!.env.example
