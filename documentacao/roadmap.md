@@ -48,15 +48,32 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 
 - [x] Tarefa 31 — Ler respostas HTTP bem-sucedidas da camada Bruta e desserializar seus JSONs.
 - [x] Tarefa 32 — Alinhar séries horárias em uma linha por timestamp usando Pandas.
-- [ ] Tarefas 33–39 — Mapear colunas internas, padronizar horários e unidades, tratar ausências, validar tipos e intervalos, impedir duplicidades, persistir e desenvolver verificações de qualidade.
+- [x] Tarefa 33 — Mapear variáveis principais para colunas portuguesas e agrupar variáveis extras em JSON.
+- [x] Tarefa 34 — Padronizar timestamps em UTC e solicitar unidades métricas à API Marinha.
+- [x] Tarefa 35 — Preservar variáveis horárias ausentes como nulos, sem imputação.
+- [x] Tarefa 36 — Validar timestamps, tipos numéricos e limites físicos gerais, retornando inconsistências sem alterar os valores.
+- [x] Tarefa 37 — Impedir duplicidades no grão da previsão e rejeitar conflitos.
+- [x] Tarefa 38 — Persistir previsões Tratadas com SQL parametrizado e comportamento idempotente.
+- [x] Tarefa 39 — Relatar ausências e inconsistências da camada Tratada sem aplicar limiares não aprovados.
 
 ## Fase 06 — Integração meteorológica
 
-- [ ] Tarefas 40–44 — Criar `bruto_resposta_meteorologica`; integrar a API Meteorológica; coletar vento, rajadas, temperatura e precipitação; alinhar por praia e horário; validar a integração.
+- [x] Tarefa 40 — Criar `bruto_resposta_meteorologica` com chaves, status, índice temporal e idempotência por tentativa.
+- [x] Tarefa 41 — Implementar cliente da API Meteorológica com parâmetros horários, unidades métricas e timeout/repetições.
+- [x] Tarefa 42 — Coletar respostas meteorológicas por ponto e preservá-las na camada Bruta com idempotência.
+- [x] Tarefa 43 — Alinhar variáveis meteorológicas e marinhas por praia, execução e horário previsto.
+- [x] Tarefa 44 — Validar unidades, variáveis e arrays horários, coordenadas efetivas e proveniência meteorológica.
 
 ## Fase 07 — Camada Analítica e Surf Score
 
-- [ ] Tarefas 45–52 — Propor critérios e parâmetros por praia; aguardar aprovação de pesos e limites; calcular Surf Score; criar classificações, janelas e agregações; validar com conhecimento prático de surfe.
+- [x] Tarefa 45 — Propor composição da nota 0–10 com força geral das ondas, ondulação e vento; registrar pesos e limites candidatos.
+- [x] Tarefa 46 — Aprovar pesos, limites, perfil e tratamento de ausências para a nota 0–10.
+- [x] Tarefa 47 — Implementar cálculo da nota aprovada de 0 a 10 por praia e horário previsto.
+- [x] Tarefa 48 — Ranquear praias por execução e horário, preservando empates e notas ausentes.
+- [x] Tarefa 49 — Gerar janelas contíguas com onda prevista e notas resumidas por praia e execução.
+- [x] Tarefa 50 — Agregar cobertura e notas por praia, execução e dia UTC, sem classificação extra.
+- [ ] Tarefa 51 — Validar a nota com observações locais e conhecimento prático por praia.
+- [x] Tarefa 52 — Documentar limitações conhecidas e critérios para evolução da nota.
 
 ## Fase 08 — Automação
 
