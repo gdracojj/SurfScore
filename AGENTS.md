@@ -46,7 +46,7 @@ O banco é um único MySQL chamado `waveview`. As camadas são lógicas e os nom
 ## Modelo inicial
 
 - `tratado_dimensao_ponto`: `id_ponto`, `nome_ponto`, `municipio`, `latitude`, `longitude`, `orientacao_costa`, `ativo`
-- `bruto_execucao_coleta`: `id_execucao_previsao` (UUID), `iniciada_em`, `finalizada_em`, `estado`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`
+- `bruto_execucao_coleta`: `id_execucao_previsao` (UUID único por rodada do pipeline, compartilhado pelas fontes), `iniciada_em`, `finalizada_em`, `estado`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`; registrar também o estado de cada fonte
 - `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `coletado_em`, `status_http`, `resposta_original_json`
 - `tratado_previsao_maritima`: `id_previsao`, `id_ponto`, `id_execucao_previsao`, `previsto_em`, `coletado_em`, `altura_onda_m`, `direcao_onda_graus`, `periodo_onda_s`, `altura_ondulacao_m`, `direcao_ondulacao_graus`, `periodo_ondulacao_s`, `periodo_pico_ondulacao_s`, `altura_ondulacao_secundaria_m`, `altura_onda_de_vento_m`, `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c`, `precipitacao_mm`, `variaveis_adicionais` (MySQL `JSON` para variáveis marinhas extras)
 
@@ -110,8 +110,8 @@ Banco: `waveview`.
 - Usar um banco MySQL `waveview`, com camadas lógicas Bruta, Tratada e Analítica indicadas pelos prefixos `bruto_`, `tratado_` e `analitico_`.
 - Guardar variáveis marinhas extras em `tratado_previsao_maritima.variaveis_adicionais` do tipo MySQL `JSON`.
 - Incluir velocidade e direção do vento, rajadas, temperatura e precipitação como colunas na tabela `tratado_previsao_maritima`; serão preenchidas depois da integração meteorológica.
+- Usar um único UUID por rodada do pipeline, compartilhado pelas chamadas às APIs Marinha e Meteorológica; os estados e erros devem continuar identificáveis por fonte.
 
 ## Decisões ainda pendentes antes do DDL
 
-- Definir se a execução de coleta marinha e meteorológica terá um único registro ou execuções relacionadas por fonte.
 - Definir tabelas e agregações analíticas detalhadas quando a etapa analítica começar; pesos e limiares do Surf Score ainda exigem aprovação.
