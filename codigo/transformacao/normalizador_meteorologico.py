@@ -1,5 +1,7 @@
 # Este módulo normaliza séries meteorológicas e as alinha às previsões marinhas.
 
+from math import isfinite
+from numbers import Real
 from typing import Any
 
 import pandas as pd
@@ -25,6 +27,15 @@ COLUNAS_METEOROLOGICAS_TRATADAS = (
 
 # Define as chaves internas usadas para alinhar duas fontes na mesma previsão.
 CHAVES_ALINHAMENTO = ("id_ponto", "id_execucao_previsao", "previsto_em")
+
+# Declara unidades esperadas para cada chave retornada pela API Meteorológica.
+UNIDADES_METEOROLOGICAS_ESPERADAS = {
+    "wind_speed_10m": "km/h",
+    "wind_direction_10m": "°",
+    "wind_gusts_10m": "km/h",
+    "temperature_2m": "°C",
+    "precipitation": "mm",
+}
 
 
 # Expande arrays horários de uma resposta meteorológica em linhas.
@@ -107,3 +118,130 @@ def alinhar_previsoes_meteorologicas(
 
     # Devolve previsões marinhas com dados meteorológicos alinhados por grão.
     return resultado
+
+
+# Valida unidades, séries horárias e proveniência espacial de uma resposta.
+def validar_resposta_meteorologica(
+    payload: dict[str, Any],
+    parametros_requisicao: dict[str, Any],
+) -> dict[str, Any]:
+    # Inicia coleção de inconsistências sem corrigir a resposta original.
+    inconsistencias: list[dict[str, Any]] = []
+    hourly = payload.get("hourly")
+    unidades = payload.get("hourly_units")
+    horarios = hourly.get("time") if isinstance(hourly, dict) else None
+
+    # Confere metadados de unidades necessários para interpretar medidas.
+    if not isinstance(unidades, dict):
+        # Registra estrutura ausente de unidades horárias.
+        inconsistencias.append(
+            {"campo": "hourly_units", "valor": unidades, "motivo": "unidades_ausentes"}
+        )
+        unidades = {}
+
+    # Valida todas as variáveis que a camada Tratada espera receber.
+    for variavel_api, unidade_esperada in UNIDADES_METEOROLOGICAS_ESPERADAS.items():
+        # Registra unidade ausente para a chave solicitada.
+        if variavel_api not in unidades:
+            inconsistencias.append(
+                {"campo": variavel_api, "valor": None, "motivo": "unidade_ausente"}
+            )
+        # Registra unidade divergente sem converter silenciosamente os valores.
+        elif unidades[variavel_api] != unidade_esperada:
+            inconsistencias.append(
+                {
+                    "campo": variavel_api,
+                    "valor": unidades[variavel_api],
+                    "motivo": "unidade_inesperada",
+                    "unidade_esperada": unidade_esperada,
+                }
+            )
+
+        # Registra variável que o modelo não devolveu nesta resposta.
+        if not isinstance(hourly, dict) or variavel_api not in hourly:
+            inconsistencias.append(
+                {"campo": variavel_api, "valor": None, "motivo": "variavel_nao_retornada"}
+            )
+            continue
+
+        # Confere se a série é lista e tem o mesmo tamanho da série de horários.
+        serie = hourly[variavel_api]
+        if not isinstance(horarios, list) or not isinstance(serie, list):
+            # Registra estrutura inválida para alinhamento horário.
+            inconsistencias.append(
+                {"campo": variavel_api, "valor": serie, "motivo": "serie_horaria_invalida"}
+            )
+            continue
+
+        # Registra divergência de comprimento sem truncar nenhum array.
+        if len(serie) != len(horarios):
+            inconsistencias.append(
+                {
+                    "campo": variavel_api,
+                    "valor": len(serie),
+                    "motivo": "quantidade_horaria_divergente",
+                    "quantidade_horarios": len(horarios),
+                }
+            )
+
+        # Rejeita valores de medida não numéricos ou não finitos, mantendo nulos válidos.
+        for indice_horario, valor in enumerate(serie):
+            # Permite nulos explícitos sem imputar uma medida.
+            if valor is None:
+                continue
+
+            # Registra qualquer elemento que não seja número real finito.
+            if isinstance(valor, bool) or not isinstance(valor, Real) or not isfinite(float(valor)):
+                inconsistencias.append(
+                    {
+                        "campo": variavel_api,
+                        "indice_horario": indice_horario,
+                        "valor": valor,
+                        "motivo": "valor_horario_invalido",
+                    }
+                )
+
+    # Confere timezone UTC solicitado e informado pela API.
+    if payload.get("utc_offset_seconds") != 0:
+        # Registra offset inesperado, incluindo ausência do metadado.
+        inconsistencias.append(
+            {
+                "campo": "utc_offset_seconds",
+                "valor": payload.get("utc_offset_seconds"),
+                "motivo": "fuso_horario_inesperado",
+            }
+        )
+
+    # Valida coordenadas efetivas como metadados de proveniência, sem exigir igualdade à entrada.
+    coordenadas_efetivas: dict[str, Any] = {}
+    for chave, minimo, maximo in (("latitude", -90, 90), ("longitude", -180, 180)):
+        # Obtém a posição central da célula meteorológica usada pela API.
+        valor = payload.get(chave)
+        coordenadas_efetivas[chave] = valor
+
+        # Rejeita coordenadas ausentes, não numéricas ou fora dos intervalos geográficos.
+        if (
+            isinstance(valor, bool)
+            or not isinstance(valor, Real)
+            or not isfinite(float(valor))
+            or valor < minimo
+            or valor > maximo
+        ):
+            inconsistencias.append(
+                {"campo": chave, "valor": valor, "motivo": "coordenada_efetiva_invalida"}
+            )
+
+    # Devolve proveniência e ocorrências para registro e revisão posterior.
+    return {
+        "proveniencia": {
+            "latitude_efetiva": coordenadas_efetivas["latitude"],
+            "longitude_efetiva": coordenadas_efetivas["longitude"],
+            "elevacao_efetiva_m": payload.get("elevation"),
+            "fuso_horario": payload.get("timezone"),
+            "deslocamento_utc_s": payload.get("utc_offset_seconds"),
+            "unidades_horarias": unidades,
+            "modelo_solicitado": parametros_requisicao.get("models", "auto"),
+            "modelo_efetivo_informado": payload.get("model"),
+        },
+        "inconsistencias": inconsistencias,
+    }
