@@ -124,7 +124,7 @@ def renderizar_pagina(
             ativo = " ativa" if linha.id_ponto == selecionada.id_ponto else ""
             itens += (
                 f"<li class='item-ranking{ativo}'><span class='posicao'>{formatar_valor(linha.posicao_ranking)}</span>"
-                f"<a href='/?praia={escape(str(linha.id_ponto), quote=True)}&horas={horizonte}&visualizacao={visualizacao}'>"
+                f"<a href='/ranking?praia={escape(str(linha.id_ponto), quote=True)}&horas={horizonte}&visualizacao={visualizacao}'>"
                 f"<strong>{escape(str(linha.nome_ponto))}</strong><small>{escape(str(linha.municipio))}</small></a>"
                 f"<b>{formatar_valor(linha.nota_surfe_0_10)}/10</b>"
                 f"<small class='medida'>onda {formatar_valor(linha.altura_onda_m, ' m')} · período {formatar_valor(linha.periodo_ondulacao_s, ' s')}</small></li>"
@@ -162,14 +162,15 @@ def renderizar_pagina(
         detalhes_html = (
             f"<section class='cartao destaque'><div class='titulo-praia'><div><p class='etiqueta'>Praia em destaque</p>"
             f"<h2>{escape(str(selecionada.nome_ponto))}</h2><p class='sub'>{escape(str(selecionada.municipio))} · {horario_destaque.strftime('%d/%m %H:%M')} UTC</p></div>"
-            f"<nav class='alternador' aria-label='Visualização'><a class='{'' if visualizacao == 'ondas' else 'ativa'}' href='/?praia={escape(str(selecionada.id_ponto), quote=True)}&horas={horizonte}&visualizacao=lista'>Condições</a>"
-            f"<a class='{ 'ativa' if visualizacao == 'ondas' else '' }' href='/?praia={escape(str(selecionada.id_ponto), quote=True)}&horas={horizonte}&visualizacao=ondas'>Ondas animadas</a></nav></div>"
+            f"<nav class='alternador' aria-label='Visualização'><a class='{'' if visualizacao == 'ondas' else 'ativa'}' href='/ranking?praia={escape(str(selecionada.id_ponto), quote=True)}&horas={horizonte}&visualizacao=lista'>Condições</a>"
+            f"<a class='{ 'ativa' if visualizacao == 'ondas' else '' }' href='/ranking?praia={escape(str(selecionada.id_ponto), quote=True)}&horas={horizonte}&visualizacao=ondas'>Ondas animadas</a></nav></div>"
             f"{painel}<p class='nota'>Visualização de previsão de modelo. A animação representa a altura total de onda e não uma medição local.</p></section>"
         )
 
     # Exibe a execução, os filtros, o ranking e os detalhes da praia em uma página.
     corpo = (
         f"{aviso_parcial}<header class='topo'><a class='marca' href='/'><span class='simbolo'>≈</span> SurfScore</a>"
+        f"<nav class='navegacao'><a href='/'>Hoje</a><a class='ativa' href='/ranking'>Ranking</a></nav>"
         f"<span>Ondas e condições para surfe · Rio de Janeiro</span><form method='post' action='/coletar'><button>Atualizar previsões</button></form></header>"
         f"<section class='cabecalho'><div><p class='etiqueta'>Ranking das praias</p><h1>Encontre sua próxima onda</h1>"
         f"<p class='sub'>Execução {escape(str(execucao['id_execucao_previsao']))} · {estado_execucao} · marinha {estado_maritimo} · meteorologia {estado_meteorologico}</p></div>"
@@ -180,12 +181,63 @@ def renderizar_pagina(
     return pagina_base(corpo, aviso)
 
 
+# Apresenta a melhor condição prevista para o dia e resume os dados meteorológicos.
+def renderizar_inicio(aviso: str = "") -> str:
+    # Obtém previsões recentes e orienta a primeira coleta quando não há dados.
+    quadro, execucao = carregar_previsoes()
+    if quadro.empty:
+        # Mantém a tela inicial útil antes da primeira execução do pipeline.
+        conteudo = "<section class='vazio'><h1>Encontre sua próxima onda</h1><p>Faça uma coleta para ver a melhor condição prevista para hoje.</p><form method='post' action='/coletar'><button>Coletar previsões agora</button></form></section>"
+        return pagina_base(conteudo, aviso)
+
+    # Calcula notas e limita a busca até o fim do dia no fuso local do Rio.
+    orientacoes = dict(zip(quadro["id_ponto"], quadro["orientacao_costa"], strict=False))
+    quadro["previsto_em"] = pd.to_datetime(quadro["previsto_em"], utc=True)
+    pontuado = rankear_praias_por_horario(adicionar_notas_surfe(quadro, orientacoes))
+    agora_utc = pd.Timestamp.now(tz="UTC")
+    fim_do_dia_utc = (pd.Timestamp.now(tz="America/Sao_Paulo").normalize() + pd.Timedelta(days=1)).tz_convert("UTC")
+    opcoes_hoje = pontuado[(pontuado["previsto_em"] >= agora_utc) & (pontuado["previsto_em"] < fim_do_dia_utc)]
+    # Mostra o próximo horário quando a previsão para hoje está vazia.
+    if opcoes_hoje.empty:
+        opcoes_hoje = pontuado[pontuado["previsto_em"] >= agora_utc]
+    if opcoes_hoje.empty:
+        # Explica ausência sem calcular uma nota fora do horizonte disponível.
+        conteudo = "<section class='vazio'><h1>Encontre sua próxima onda</h1><p>Não há horários futuros nesta execução. Atualize as previsões para consultar novos dados.</p><form method='post' action='/coletar'><button>Atualizar previsões</button></form></section>"
+        return pagina_base(conteudo, aviso)
+
+    # Escolhe a maior nota prevista e mostra o horário no fuso do Rio de Janeiro.
+    melhor = opcoes_hoje.sort_values("nota_surfe_0_10", ascending=False, na_position="last").iloc[0]
+    horario = melhor["previsto_em"].tz_convert("America/Sao_Paulo")
+    meteorologia = (
+        f"<div><span>Ondulação</span><strong>{formatar_valor(melhor['altura_ondulacao_m'], ' m')}</strong></div>"
+        f"<div><span>Período</span><strong>{formatar_valor(melhor['periodo_ondulacao_s'], ' s')}</strong></div>"
+        f"<div><span>Vento</span><strong>{formatar_valor(melhor['velocidade_vento_10m_kmh'], ' km/h')}</strong><small>direção {formatar_valor(melhor['direcao_vento_10m_graus'], '°')}</small></div>"
+        f"<div><span>Rajadas</span><strong>{formatar_valor(melhor['rajadas_vento_10m_kmh'], ' km/h')}</strong></div>"
+        f"<div><span>Temperatura</span><strong>{formatar_valor(melhor['temperatura_2m_c'], ' °C')}</strong></div>"
+        f"<div><span>Precipitação</span><strong>{formatar_valor(melhor['precipitacao_mm'], ' mm')}</strong></div>"
+    )
+    corpo = (
+        "<header class='topo'><a class='marca' href='/'><span class='simbolo'>≈</span> SurfScore</a>"
+        "<nav class='navegacao'><a class='ativa' href='/'>Hoje</a><a href='/ranking'>Ranking</a></nav>"
+        f"<span>Previsão para o Rio de Janeiro · estado {escape(str(execucao['estado']))}</span><form method='post' action='/coletar'><button>Atualizar previsões</button></form></header>"
+        f"<section class='home-intro'><p class='etiqueta'>Melhor condição de hoje</p><h1>Encontre sua próxima onda</h1>"
+        f"<p>Previsão para {horario.strftime('%H:%M')} em {escape(str(melhor.nome_ponto))}, {escape(str(melhor.municipio))}.</p></section>"
+        f"<section class='home-hero'><div class='hero-destaque'><p class='etiqueta'>Praia em destaque</p><h2>{escape(str(melhor.nome_ponto))}</h2>"
+        f"<p>{escape(str(melhor.municipio))} · hoje às {horario.strftime('%H:%M')}</p><div class='hero-nota'>{formatar_valor(melhor.nota_surfe_0_10)}<small>/10 · Surf Score</small></div>"
+        f"<a class='botao-claro' href='/ranking?praia={escape(str(melhor.id_ponto), quote=True)}'>Ver no ranking</a></div>"
+        f"<div class='hero-onda' role='img' aria-label='Altura prevista da onda: {formatar_valor(melhor.altura_onda_m, ' metros')}'><span>〰</span><small>onda prevista</small><strong>{formatar_valor(melhor.altura_onda_m, ' m')}</strong></div></section>"
+        f"<section class='cartao resumo-hoje'><h2>Condições previstas</h2><div class='dados-meteo'>{meteorologia}</div></section>"
+        "<p class='nota'>Previsão de modelo para planejamento; as condições reais podem variar localmente.</p>"
+    )
+    return pagina_base(corpo, aviso)
+
+
 # Envolve o conteúdo em uma página sem scripts, fontes ou recursos remotos.
 def pagina_base(conteudo: str, aviso: str = "") -> str:
     # Escapa avisos antes de interpolá-los no documento.
     mensagem = f"<p class='aviso'>{escape(aviso)}</p>" if aviso else ""
     return f"""<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>SurfScore · ranking das praias</title><style>
-    :root{{--azul:#102e4a;--azul-claro:#e8f3fc;--agua:#0d82ce;--fundo:#edf4fa;--texto:#17314b;--muted:#647a91}}*{{box-sizing:border-box}}body{{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.45 system-ui,sans-serif}}main{{max-width:1240px;margin:auto;padding:18px 24px 50px}}.topo{{display:flex;align-items:center;gap:18px;justify-content:space-between;border-bottom:1px solid #dce7f0;padding:5px 0 16px;color:var(--muted);font-size:.85rem}}.marca{{display:flex;align-items:center;gap:8px;color:var(--azul);font-weight:850;text-decoration:none;font-size:1.2rem}}.simbolo{{display:grid;place-items:center;width:32px;height:32px;background:#d7ebff;border-radius:50%;color:#f1a600;font-size:1.8rem;line-height:1}}h1{{font-size:clamp(1.8rem,4vw,3rem);line-height:1.05;margin:5px 0}}h2{{margin:0;font-size:1.08rem}}.etiqueta{{text-transform:uppercase;letter-spacing:.1em;color:#137bc4;font-weight:750;font-size:.72rem;margin:0 0 6px}}.sub,.nota{{color:var(--muted);font-size:.83rem;margin:6px 0}}.cabecalho{{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:25px 0 15px}}.filtros,.topo form{{display:flex;align-items:end;gap:8px;flex-wrap:wrap}}label{{font-size:.72rem;font-weight:700;display:grid;gap:4px}}select,button{{font:inherit;border:1px solid #c4d4e2;border-radius:8px;padding:9px 11px;background:white;color:var(--texto)}}button{{background:#efab13;color:#172e45;border-color:#efab13;font-weight:750;cursor:pointer}}.painel{{display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.5fr);gap:16px;align-items:start}}.cartao{{background:white;border:1px solid #dce7f0;border-radius:15px;padding:18px;box-shadow:0 8px 24px #17314b0a}}.ranking{{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px;max-height:650px;overflow:auto}}.item-ranking{{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:3px 9px;align-items:center;padding:9px;border:1px solid transparent;border-radius:10px;background:#f5f9fc}}.item-ranking.ativa{{background:#e8f3fc;border-color:#a9d1ef}}.item-ranking a{{display:grid;text-decoration:none;color:inherit;min-width:0}}.item-ranking a strong{{font-size:.84rem}}.item-ranking a small,.medida{{font-size:.68rem;color:var(--muted)}}.item-ranking b{{color:#0876bc;font-size:.84rem}}.posicao{{display:grid;place-items:center;border-radius:50%;background:#1886d0;color:white;width:23px;height:23px;font-size:.72rem;font-weight:750}}.medida{{grid-column:2/4}}.titulo-praia{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}}.titulo-praia h2{{font-size:1.5rem}}.alternador{{display:flex;gap:4px;background:#f0f5f9;padding:4px;border-radius:9px}}.alternador a{{padding:7px 9px;border-radius:6px;text-decoration:none;color:#4b667d;font-size:.72rem;font-weight:700}}.alternador a.ativa{{background:white;color:#0876bc;box-shadow:0 1px 4px #1234}}.cartao-condicoes{{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:8px 0 20px}}.medidor{{width:144px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:conic-gradient(#efa900 calc(var(--nota)*1%),#e3edf5 0);position:relative}}.medidor:before{{content:'';position:absolute;inset:12px;border-radius:50%;background:white}}.medidor strong,.medidor small{{position:relative;z-index:1}}.medidor strong{{font-size:2.7rem;line-height:1}}.medidor small{{font-size:.75rem;color:var(--muted)}}.metricas{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}.metricas div,.dados-meteo div{{display:grid;gap:2px}}.metricas span,.dados-meteo span{{font-size:.7rem;color:var(--muted)}}.metricas strong{{font-size:1.15rem}}.dados-meteo{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px solid #e5edf3;padding-top:15px}}.dados-meteo div{{background:#f5f9fc;padding:10px;border-radius:9px}}.dados-meteo strong{{font-size:.9rem}}.dados-meteo small{{font-size:.68rem;color:var(--muted)}}.onda-animada{{height:var(--altura);min-height:100px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,#d5edff,#8bc8ed 58%,#1684c1 59%,#075482);margin:5px 0 16px}}.onda-animada svg{{position:absolute;inset:0;width:200%;height:100%;animation:mar 8s linear infinite}}.linha-onda{{fill:#087db3cc}}.linha-onda.secundaria{{fill:#d4f4ff99;transform:translateX(-12%) translateY(15px)}}.medida-onda{{position:absolute;top:14px;left:16px;color:#083b60;font-size:1.6rem;font-weight:850}}.medida-onda small{{display:block;font-size:.72rem;font-weight:600}}@keyframes mar{{from{{transform:translateX(0)}}to{{transform:translateX(-50%)}}}}.nota{{margin-top:16px}}.rodape{{padding-top:8px}}.aviso{{background:#fff2d2;border:1px solid #f1d68d;padding:11px;border-radius:8px}}.vazio{{padding:15px}}@media(max-width:760px){{main{{padding:14px}}.topo{{flex-wrap:wrap}}.topo>span{{display:none}}.cabecalho{{align-items:start;flex-direction:column}}.painel{{grid-template-columns:1fr}}.ranking{{max-height:400px}}}}@media(max-width:480px){{.titulo-praia{{align-items:start;flex-direction:column}}.cartao-condicoes{{grid-template-columns:1fr;justify-items:center}}.metricas{{width:100%}}.dados-meteo{{grid-template-columns:repeat(2,1fr)}}}}@media(prefers-reduced-motion:reduce){{.onda-animada svg{{animation:none}}}}
+    :root{{--azul:#102e4a;--azul-claro:#e8f3fc;--agua:#0d82ce;--fundo:#edf4fa;--texto:#17314b;--muted:#647a91}}*{{box-sizing:border-box}}body{{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.45 system-ui,sans-serif}}main{{max-width:1240px;margin:auto;padding:18px 24px 50px}}.topo{{display:flex;align-items:center;gap:18px;justify-content:space-between;border-bottom:1px solid #dce7f0;padding:5px 0 16px;color:var(--muted);font-size:.85rem}}.marca{{display:flex;align-items:center;gap:8px;color:var(--azul);font-weight:850;text-decoration:none;font-size:1.2rem}}.navegacao{{display:flex;gap:5px}}.navegacao a{{text-decoration:none;color:#4d6780;font-size:.78rem;font-weight:700;padding:7px 10px;border-radius:7px}}.navegacao a.ativa{{background:#dbeeff;color:#0876bc}}.simbolo{{display:grid;place-items:center;width:32px;height:32px;background:#d7ebff;border-radius:50%;color:#f1a600;font-size:1.8rem;line-height:1}}h1{{font-size:clamp(1.8rem,4vw,3rem);line-height:1.05;margin:5px 0}}h2{{margin:0;font-size:1.08rem}}.etiqueta{{text-transform:uppercase;letter-spacing:.1em;color:#137bc4;font-weight:750;font-size:.72rem;margin:0 0 6px}}.sub,.nota{{color:var(--muted);font-size:.83rem;margin:6px 0}}.cabecalho{{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:25px 0 15px}}.filtros,.topo form{{display:flex;align-items:end;gap:8px;flex-wrap:wrap}}label{{font-size:.72rem;font-weight:700;display:grid;gap:4px}}select,button{{font:inherit;border:1px solid #c4d4e2;border-radius:8px;padding:9px 11px;background:white;color:var(--texto)}}button{{background:#efab13;color:#172e45;border-color:#efab13;font-weight:750;cursor:pointer}}.painel{{display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.5fr);gap:16px;align-items:start}}.cartao{{background:white;border:1px solid #dce7f0;border-radius:15px;padding:18px;box-shadow:0 8px 24px #17314b0a}}.ranking{{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px;max-height:650px;overflow:auto}}.item-ranking{{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:3px 9px;align-items:center;padding:9px;border:1px solid transparent;border-radius:10px;background:#f5f9fc}}.item-ranking.ativa{{background:#e8f3fc;border-color:#a9d1ef}}.item-ranking a{{display:grid;text-decoration:none;color:inherit;min-width:0}}.item-ranking a strong{{font-size:.84rem}}.item-ranking a small,.medida{{font-size:.68rem;color:var(--muted)}}.item-ranking b{{color:#0876bc;font-size:.84rem}}.posicao{{display:grid;place-items:center;border-radius:50%;background:#1886d0;color:white;width:23px;height:23px;font-size:.72rem;font-weight:750}}.medida{{grid-column:2/4}}.titulo-praia{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}}.titulo-praia h2{{font-size:1.5rem}}.alternador{{display:flex;gap:4px;background:#f0f5f9;padding:4px;border-radius:9px}}.alternador a{{padding:7px 9px;border-radius:6px;text-decoration:none;color:#4b667d;font-size:.72rem;font-weight:700}}.alternador a.ativa{{background:white;color:#0876bc;box-shadow:0 1px 4px #1234}}.cartao-condicoes{{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:8px 0 20px}}.medidor{{width:144px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:conic-gradient(#efa900 calc(var(--nota)*1%),#e3edf5 0);position:relative}}.medidor:before{{content:'';position:absolute;inset:12px;border-radius:50%;background:white}}.medidor strong,.medidor small{{position:relative;z-index:1}}.medidor strong{{font-size:2.7rem;line-height:1}}.medidor small{{font-size:.75rem;color:var(--muted)}}.metricas{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}.metricas div,.dados-meteo div{{display:grid;gap:2px}}.metricas span,.dados-meteo span{{font-size:.7rem;color:var(--muted)}}.metricas strong{{font-size:1.15rem}}.dados-meteo{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px solid #e5edf3;padding-top:15px}}.dados-meteo div{{background:#f5f9fc;padding:10px;border-radius:9px}}.dados-meteo strong{{font-size:.9rem}}.dados-meteo small{{font-size:.68rem;color:var(--muted)}}.home-intro{{padding:32px 8px 19px}}.home-intro h1{{max-width:650px}}.home-intro>p:last-child{{color:var(--muted)}}.home-hero{{min-height:280px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:20px;overflow:hidden;border-radius:18px;padding:30px;color:white;background:linear-gradient(112deg,#092c4b,#0f557c 55%,#168fc2)}}.home-hero .etiqueta{{color:#92dcf5}}.home-hero h2{{font-size:2rem}}.home-hero p{{color:#d4e9f5}}.hero-nota{{font-size:4.5rem;font-weight:850;line-height:1;margin:16px 0}}.hero-nota small{{display:block;font-size:.8rem;font-weight:600}}.botao-claro{{display:inline-block;padding:9px 12px;border-radius:8px;background:white;color:#0a4165;text-decoration:none;font-weight:750;font-size:.82rem}}.hero-onda{{min-height:195px;display:grid;align-content:center;justify-items:center;border-radius:14px;background:linear-gradient(180deg,#9bd9f1 0%,#e8f6f8 47%,#1687bd 48%,#07527f 100%);color:#073f63}}.hero-onda span{{font-size:5rem;line-height:1;color:white;text-shadow:0 5px 0 #1886bd}}.hero-onda small{{font-weight:700}}.hero-onda strong{{font-size:2.2rem}}.resumo-hoje{{margin-top:16px}}.onda-animada{{height:var(--altura);min-height:100px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,#d5edff,#8bc8ed 58%,#1684c1 59%,#075482);margin:5px 0 16px}}.onda-animada svg{{position:absolute;inset:0;width:200%;height:100%;animation:mar 8s linear infinite}}.linha-onda{{fill:#087db3cc}}.linha-onda.secundaria{{fill:#d4f4ff99;transform:translateX(-12%) translateY(15px)}}.medida-onda{{position:absolute;top:14px;left:16px;color:#083b60;font-size:1.6rem;font-weight:850}}.medida-onda small{{display:block;font-size:.72rem;font-weight:600}}@keyframes mar{{from{{transform:translateX(0)}}to{{transform:translateX(-50%)}}}}.nota{{margin-top:16px}}.rodape{{padding-top:8px}}.aviso{{background:#fff2d2;border:1px solid #f1d68d;padding:11px;border-radius:8px}}.vazio{{padding:15px}}@media(max-width:760px){{main{{padding:14px}}.topo{{flex-wrap:wrap}}.topo>span{{display:none}}.cabecalho{{align-items:start;flex-direction:column}}.painel{{grid-template-columns:1fr}}.ranking{{max-height:400px}}.home-hero{{grid-template-columns:1fr;padding:22px}}.hero-onda{{min-height:150px}}}}@media(max-width:480px){{.titulo-praia{{align-items:start;flex-direction:column}}.cartao-condicoes{{grid-template-columns:1fr;justify-items:center}}.metricas{{width:100%}}.dados-meteo{{grid-template-columns:repeat(2,1fr)}}}}@media(prefers-reduced-motion:reduce){{.onda-animada svg{{animation:none}}}}
     </style><main>{mensagem}{conteudo}</main></html>"""
 
 
@@ -194,8 +246,13 @@ class ManipuladorLocal(BaseHTTPRequestHandler):
     # Restringe leituras ao painel e limita filtros a valores conhecidos.
     def do_GET(self) -> None:
         # Rejeita caminhos desconhecidos sem revelar arquivos do servidor.
-        if urlsplit(self.path).path != "/":
+        caminho = urlsplit(self.path).path
+        if caminho not in ("/", "/ranking"):
             self.send_error(404)
+            return
+        # Abre a melhor condição do dia na raiz da aplicação.
+        if caminho == "/":
+            self.responder(renderizar_inicio())
             return
         parametros = parse_qs(urlsplit(self.path).query)
         praia = parametros.get("praia", [""])[0]
@@ -232,11 +289,11 @@ class ManipuladorLocal(BaseHTTPRequestHandler):
             else:
                 # Sinaliza conclusão parcial e mantém as medidas disponíveis na tela.
                 mensagem = "Coleta parcial registrada. Consulte o estado de cada fonte e os campos disponíveis."
-            pagina = renderizar_pagina(aviso=mensagem)
+            pagina = renderizar_inicio(mensagem)
         except Exception:
             # Mantém detalhes internos nos logs do contêiner e informa falha genérica.
             self.log_error("Falha ao atualizar previsões")
-            pagina = renderizar_pagina(aviso="A coleta falhou. O painel mantém a última execução com dados disponíveis; consulte os registros do contêiner.")
+            pagina = renderizar_inicio("A coleta falhou. O painel mantém a última execução com dados disponíveis; consulte os registros do contêiner.")
         self.responder(pagina)
 
     # Envia HTML com cabeçalhos que restringem conteúdo e incorporação.
