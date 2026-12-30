@@ -23,6 +23,7 @@ services:
       - ./banco/migracoes/003_adicionar_restricoes_integridade.sql:/docker-entrypoint-initdb.d/103_adicionar_restricoes_integridade.sql:ro
       - ./banco/migracoes/004_idempotencia_respostas_brutas.sql:/docker-entrypoint-initdb.d/104_idempotencia_respostas_brutas.sql:ro
       - ./banco/migracoes/005_integridade_respostas_meteorologicas.sql:/docker-entrypoint-initdb.d/105_integridade_respostas_meteorologicas.sql:ro
+      - ./banco/migracoes/006_restringir_privilegios_aplicacao.sql:/docker-entrypoint-initdb.d/106_restringir_privilegios_aplicacao.sql:ro
       - ./banco/definicoes/007_cadastrar_pontos.sql:/docker-entrypoint-initdb.d/110_cadastrar_pontos.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\\"$${MYSQL_ROOT_PASSWORD}\\" --silent"]
