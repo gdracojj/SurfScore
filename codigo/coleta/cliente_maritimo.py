@@ -1,6 +1,7 @@
 # Este módulo monta requisições e consulta a API Marinha da Open-Meteo.
 
 import time
+from datetime import datetime, timezone
 from typing import Any
 
 import requests
@@ -53,14 +54,14 @@ def consultar_previsao_maritima(
     quantidade_tentativas: int = 3,
     tempo_limite_conexao: float = 5,
     tempo_limite_leitura: float = 30,
-) -> list[tuple[int, dict[str, Any]]]:
+) -> list[tuple[int, int, datetime, dict[str, Any]]]:
     # Exige ao menos uma tentativa para produzir um resultado de coleta.
     if quantidade_tentativas < 1:
         raise ValueError("quantidade_tentativas deve ser maior que zero")
 
     # Monta a consulta a partir das coordenadas cadastradas para o ponto.
     parametros = montar_parametros_requisicao(latitude, longitude)
-    respostas: list[tuple[int, dict[str, Any]]] = []
+    respostas: list[tuple[int, int, datetime, dict[str, Any]]] = []
 
     # Executa as tentativas limitadas e conserva cada resposta HTTP recebida.
     for tentativa in range(1, quantidade_tentativas + 1):
@@ -72,7 +73,8 @@ def consultar_previsao_maritima(
                 timeout=(tempo_limite_conexao, tempo_limite_leitura),
             )
             payload = resposta.json()
-            respostas.append((resposta.status_code, payload))
+            coletado_em = datetime.now(timezone.utc).replace(tzinfo=None)
+            respostas.append((tentativa, resposta.status_code, coletado_em, payload))
         except requests.RequestException:
             # Aguarda com recuo exponencial quando a chamada falha sem resposta utilizável.
             if tentativa >= quantidade_tentativas:
