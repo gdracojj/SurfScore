@@ -34,7 +34,7 @@ def montar_parametros_requisicao_meteorologica(
         "precipitation_unit": "mm",
         "timezone": "GMT",
         "timeformat": "iso8601",
-        "models": "auto",
+        # Omite `models` para usar a seleção automática padrão (Best Match) da API.
         "cell_selection": "sea",
     }
 
