@@ -44,4 +44,4 @@ O esquema, os coletores e as transformações estão implementados. A inicializa
 3. Aguarde `docker compose ps` indicar o estado `healthy`.
 4. Para executar Python no host com essas variáveis, carregue `.env` no shell (`set -a; . ./.env; set +a`) e use `.venv/bin/python`.
 
-As definições, migrações e cadastro dos oito pontos são executados automaticamente somente na primeira inicialização de um volume MySQL vazio. Alterar os arquivos depois não reaplica SQL no volume existente. O serviço publica a porta apenas em `127.0.0.1`; não use as credenciais de desenvolvimento em produção.
+As definições, migrações, privilégios mínimos da aplicação e cadastro dos oito pontos são executados automaticamente somente na primeira inicialização de um volume MySQL vazio. Alterar os arquivos depois não reaplica SQL no volume existente. O serviço publica a porta apenas em `127.0.0.1`; não use as credenciais de desenvolvimento em produção.
