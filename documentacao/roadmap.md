@@ -72,7 +72,8 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 48 — Ranquear praias por execução e horário, preservando empates e notas ausentes.
 - [x] Tarefa 49 — Gerar janelas contíguas com onda prevista e notas resumidas por praia e execução.
 - [x] Tarefa 50 — Agregar cobertura e notas por praia, execução e dia UTC, sem classificação extra.
-- [ ] Tarefa 51 — Validar a nota com observações locais e conhecimento prático por praia.\n- [x] Tarefa 52 — Documentar limitações conhecidas e critérios para evolução da nota.
+- [ ] Tarefa 51 — Validar a nota com observações locais e conhecimento prático por praia.
+- [x] Tarefa 52 — Documentar limitações conhecidas e critérios para evolução da nota.
 
 ## Fase 08 — Automação
 
