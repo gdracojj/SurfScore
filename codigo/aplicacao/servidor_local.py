@@ -33,13 +33,14 @@ def carregar_previsoes() -> tuple[pd.DataFrame, str | None]:
         if not execucao:
             return pd.DataFrame(), None
         cursor.execute(
-            """SELECT p.id_ponto, p.nome_ponto, p.orientacao_costa,
+            """SELECT p.id_ponto, d.nome_ponto, d.orientacao_costa,
                       p.id_execucao_previsao,
                       p.previsto_em, p.altura_onda_m, p.direcao_onda_graus,
                       p.periodo_onda_s, p.altura_ondulacao_m,
                       p.direcao_ondulacao_graus, p.periodo_ondulacao_s,
                       p.velocidade_vento_10m_kmh, p.direcao_vento_10m_graus
                FROM tratado_previsao_maritima AS p
+               INNER JOIN tratado_dimensao_ponto AS d ON d.id_ponto = p.id_ponto
                WHERE p.id_execucao_previsao = %s
                ORDER BY p.previsto_em, p.id_ponto""",
             (execucao["id_execucao_previsao"],),
