@@ -49,7 +49,20 @@ A documentação oficial da API Marinha define a direção das ondas como o rumo
 
 ## Aprovação necessária
 
-Antes de implementar, aprovar ou alterar: escala final 0–10; pesos 25/15/15/15/15/15; perfil de surfe; faixas de altura e período; setores de swell e vento; limite que define flat; e regra de nota nula diante de qualquer entrada ausente.
+### Aprovado
+
+- Nota final de 0 a 10 por praia e horário.
+- Combinação de força/tamanho geral do mar, ondulação e vento.
+- 0 representa mar flat sem onda; 10 representa condição ideal segundo limites definidos.
+
+### Ainda depende de aprovação
+
+- Pesos candidatos 25/15/15/15/15/15.
+- Perfil intermediário usado para sugerir faixas.
+- Faixas de altura e período, setores de swell e vento e limite numérico de mar flat.
+- Regra de nota nula quando qualquer entrada necessária estiver ausente.
+
+Não implementar os parâmetros pendentes até receber aprovação explícita.
 
 ## Fontes
 
