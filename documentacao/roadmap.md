@@ -42,7 +42,7 @@ As fases seguem a ordem de dependência do WaveView. As Fases 01 e 02 estão con
 - [x] Tarefa 27 — Configurar timeout e novas tentativas com espera exponencial.
 - [x] Tarefa 28 — Gerar uma UUID única por rodada do pipeline.
 - [x] Tarefa 29 — Montar e finalizar metadados da rodada, com estados por fonte.
-- [ ] Tarefa 30 — Persistir execução e respostas na camada Bruta.
+- [x] Tarefa 30 — Persistir execução e respostas na camada Bruta sem duplicar tentativas ao reprocessar a mesma UUID.
 
 ## Fase 05 — Camada Tratada
 
