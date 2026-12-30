@@ -59,6 +59,8 @@ As janelas reúnem horários consecutivos com nota positiva, ou seja, acima da r
 
 O resumo diário usa o grão praia, execução e data UTC. Registra quantidade de horários, cobertura de notas, mínimo, média, máximo e horário da maior nota; empates no máximo escolhem o horário mais cedo.
 
+As limitações do modelo e os critérios de evolução estão em [limitações e evolução](limitacoes_e_evolucao.md). A validação prática por praia ainda depende de observações locais comparáveis.
+
 ## Persistência inicial
 
 Tabelas do modelo inicial:
