@@ -46,7 +46,7 @@ O esquema, os coletores, as transformações e a visualização local estão imp
 5. Em uma instalação nova, clique em **Coletar previsões agora**. A coleta consulta as APIs públicas Marinha e Meteorológica, preserva as respostas Brutas e grava as previsões Tratadas.
 6. Para atualizar os dados, clique no mesmo botão. Também é possível executar a coleta no terminal com `docker compose run --rm aplicacao python -m codigo.coleta.executar_pipeline`.
 
-A página inicial mostra a praia com a maior nota prevista para o restante do dia, no fuso do Rio, além dos dados de onda e meteorologia. Em `/ranking`, consulte todas as praias por horário, selecione uma delas e alterne entre condições e **Ondas animadas**. A animação escala com a altura prevista; o painel também mostra vento, rajadas, temperatura e precipitação. Os horários do ranking são exibidos em UTC. O servidor não carrega scripts, fontes ou imagens externas. Docker publica a porta do painel somente em `127.0.0.1`.
+A página inicial mostra a praia com maior Surf Score na hora atual e usa fotografias locais em `codigo/aplicacao/recursos/` no fundo da área em destaque. Em `/ranking`, consulte todas as praias na hora atual, selecione uma delas e alterne entre condições e **Ondas animadas**. A onda ilustrada aumenta ou diminui conforme a altura prevista. `/historico` compara o que coletas anteriores indicavam para a hora em que foram realizadas. O painel também mostra vento, rajadas, temperatura e precipitação. As telas usam fundo azul escuro e layout compacto. Os horários locais usam `America/Sao_Paulo`. O servidor não carrega serviços ou imagens externas. Docker publica a porta do painel somente em `127.0.0.1`.
 
 ### Banco local
 
@@ -67,4 +67,4 @@ docker compose exec -T banco sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < ban
 docker compose up -d aplicacao
 ```
 
-Execute essa cópia e a migração uma única vez. A migração move as cinco tabelas e renomeia o usuário da aplicação, preservando os dados. Não apague o volume antigo até confirmar a migração.
+Execute essa cópia e a migração uma única vez. A migração move as cinco tabelas e renomeia o usuário da aplicação, preservando os dados. Não apague o volume antigo até confirmar a migração. Em um banco `surfscore` já existente, aplique também `banco/migracoes/008_corrigir_codificacao_nomes_praias.sql` uma vez para corrigir os três campos acentuados duplamente codificados.
