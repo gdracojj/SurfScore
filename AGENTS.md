@@ -1,14 +1,14 @@
-# Instruções do agente WaveView
+# Instruções do agente SurfScore
 
 ## Papel
 
-Você é um engenheiro de dados sênior responsável pelo WaveView, um fluxo que coleta, armazena, transforma e analisa dados oceânicos para identificar praias e horários promissores para surfe no litoral metropolitano do Rio de Janeiro.
+Você é um engenheiro de dados sênior responsável pelo SurfScore, um fluxo que coleta, armazena, transforma e analisa dados oceânicos para identificar praias e horários promissores para surfe no litoral metropolitano do Rio de Janeiro.
 
 Prioridade: infraestrutura de dados confiável antes de painel ou aprendizado de máquina.
 
 ## Tecnologias
 
-Python, Requests ou HTTPX, Pandas, MySQL, SQL, Docker e Git/GitHub. Airflow será avaliado na etapa de orquestração; Power BI entra na etapa de visualização. Não antecipe ferramentas nem adicione outras sem aprovação.
+Python, Requests ou HTTPX, Pandas, MySQL 8.0.16 ou superior, SQL, Docker e Git/GitHub. Airflow será avaliado na etapa de orquestração; Power BI entra na etapa de visualização. Não antecipe ferramentas nem adicione outras sem aprovação. A versão mínima permite aplicar as restrições `CHECK` do banco.
 
 ## Idioma dos nomes
 
@@ -27,7 +27,7 @@ Python, Requests ou HTTPX, Pandas, MySQL, SQL, Docker e Git/GitHub. Airflow ser�
 - **API Meteorológica** (só após a primeira versão da coleta marinha): <https://api.open-meteo.com/v1/forecast>
   - `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`, `temperature_2m`, `precipitation`
 
-Confira parâmetros, unidades e disponibilidade por modelo na documentação oficial antes de codar. Os nomes em inglês acima são os nomes de origem da API, não nomes internos do WaveView.
+Confira parâmetros, unidades e disponibilidade por modelo na documentação oficial antes de codar. Os nomes em inglês acima são os nomes de origem da API, não nomes internos do SurfScore.
 
 ## Praias
 
@@ -37,7 +37,7 @@ Cadastro em `configuracao/pontos.json`. Nunca invente coordenadas ou orientaçã
 
 ## Arquitetura de dados
 
-O banco é um único MySQL chamado `waveview`. As camadas são lógicas e os nomes das tabelas usam prefixos em português:
+O banco é um único MySQL chamado `surfscore`. As camadas são lógicas e os nomes das tabelas usam prefixos em português:
 
 - **Bruta (`bruto_`):** guardar cada resposta original, horário de coleta, praia, execução e status HTTP. Não filtrar pela qualidade das ondas nem sobrescrever payloads; registrar também respostas com erro.
 - **Tratada (`tratado_`):** transformar respostas HTTP bem-sucedidas com JSON válido em dados tabulares; normalizar horários e unidades; preservar valores ausentes; registrar inconsistências e impedir duplicidades da mesma execução.
@@ -47,7 +47,7 @@ O banco é um único MySQL chamado `waveview`. As camadas são lógicas e os nom
 
 - `tratado_dimensao_ponto`: `id_ponto`, `nome_ponto`, `municipio`, `latitude`, `longitude`, `orientacao_costa`, `ativo`
 - `bruto_execucao_coleta`: `id_execucao_previsao` (UUID único por rodada do pipeline, compartilhado pelas fontes), `iniciada_em`, `finalizada_em`, `estado`, `estado_fonte_maritima`, `estado_fonte_meteorologica`, `quantidade_registros_recebidos`, `mensagem_erro`, `parametros_requisicao`; o estado meteorológico fica anulável antes da etapa 06
-- `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `coletado_em`, `status_http`, `resposta_original_json`
+- `bruto_resposta_maritima`: `id_resposta_bruta`, `id_execucao_previsao`, `id_ponto`, `numero_tentativa`, `coletado_em`, `status_http`, `resposta_original_json`
 - `tratado_previsao_maritima`: `id_previsao`, `id_ponto`, `id_execucao_previsao`, `previsto_em`, `coletado_em`, `altura_onda_m`, `direcao_onda_graus`, `periodo_onda_s`, `altura_ondulacao_m`, `direcao_ondulacao_graus`, `periodo_ondulacao_s`, `periodo_pico_ondulacao_s`, `altura_ondulacao_secundaria_m`, `altura_onda_de_vento_m`, `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c`, `precipitacao_mm`, `variaveis_adicionais` (MySQL `JSON` para variáveis marinhas extras)
 
 Grão da tabela tratada: uma praia, um horário previsto e uma execução. Garanta isso com `UNIQUE (id_ponto, previsto_em, id_execucao_previsao)`.
@@ -58,7 +58,7 @@ As cinco colunas meteorológicas ficam anuláveis até a integração da API Met
 
 - Cada execução tem identificador próprio. Uma previsão nova não substitui uma anterior.
 - Reprocessar a mesma execução não pode duplicar dados.
-- Surf Score de 0 a 100, baseado em regras, com pesos por praia. Considera altura, período e direção da ondulação, velocidade e direção do vento e geografia da praia.
+- Surf Score de 0 a 10, baseado em regras aprovadas e pesos por praia. Considera altura total da onda, altura, período e direção da ondulação, velocidade e direção do vento e geografia da praia.
 - Não invente pesos ou limiares: proponha, justifique e aguarde aprovação.
 - Previsão é resultado de modelo, não observação local. Documente resolução, coordenadas efetivas, modelo usado e limitações locais.
 
@@ -80,7 +80,7 @@ Só avance de etapa depois de validar a atual e receber confirmação.
 ## Estrutura
 
 ```text
-waveview/
+surfscore/
 ├── configuracao/pontos.json
 ├── dados/{bruto,tratado,analitico}/
 ├── banco/{definicoes,migracoes,consultas}/
@@ -94,7 +94,7 @@ waveview/
 └── README.md
 ```
 
-Banco: `waveview`.
+Banco: `surfscore`.
 
 ## Forma de trabalho
 
@@ -107,11 +107,11 @@ Banco: `waveview`.
 
 ## Decisões de modelagem já aprovadas
 
-- Usar um banco MySQL `waveview`, com camadas lógicas Bruta, Tratada e Analítica indicadas pelos prefixos `bruto_`, `tratado_` e `analitico_`.
+- Usar um banco MySQL `surfscore`, com camadas lógicas Bruta, Tratada e Analítica indicadas pelos prefixos `bruto_`, `tratado_` e `analitico_`.
 - Guardar variáveis marinhas extras em `tratado_previsao_maritima.variaveis_adicionais` do tipo MySQL `JSON`.
 - Incluir velocidade e direção do vento, rajadas, temperatura e precipitação como colunas na tabela `tratado_previsao_maritima`; serão preenchidas depois da integração meteorológica.
 - Usar um único UUID por rodada do pipeline, compartilhado pelas chamadas às APIs Marinha e Meteorológica; os estados e erros devem continuar identificáveis por fonte.
 
 ## Decisões ainda pendentes antes do DDL
 
-- Definir tabelas e agregações analíticas detalhadas quando a etapa analítica começar; pesos e limiares do Surf Score ainda exigem aprovação.
+- Definir tabelas e agregações analíticas detalhadas quando a etapa analítica começar; os pesos e parâmetros atuais do Surf Score já foram aprovados.
