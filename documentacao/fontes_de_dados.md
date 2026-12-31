@@ -24,13 +24,16 @@ Os nomes em inglês nas tabelas abaixo são chaves exigidas pela Open-Meteo. As 
 | `secondary_swell_wave_height` | `altura_ondulacao_secundaria_m` | m |
 | `secondary_swell_wave_direction` | `variaveis_adicionais` | ° |
 | `secondary_swell_wave_period` | `variaveis_adicionais` | s |
+| `sea_level_height_msl` | `variaveis_adicionais` | m sobre o nível médio global |
 
 `variaveis_adicionais` é um objeto JSON indexado pelos nomes originais da API. Isso mantém a correspondência com a fonte e facilita adicionar componentes marinhos sem criar uma coluna por variável esparsa.
+
+`sea_level_height_msl` representa o nível do mar incluindo marés e efeitos de pressão, temperatura e massa oceânica. O painel identifica máximas e mínimas locais na série horária para indicar próximas marés altas e baixas; os horários são aproximados à hora retornada pelo modelo, não uma tábua maregráfica local. A Open-Meteo informa resolução de cerca de 8 km para marés e correntes, precisão costeira limitada e que esses dados não servem para navegação. A ausência dessa série deve aparecer como indisponível, nunca ser substituída por uma estimativa inventada.
 
 ## API Meteorológica da Open-Meteo
 
 - Endpoint: `https://api.open-meteo.com/v1/forecast`
-- Uso: complementar os dados marinhos após a primeira versão da coleta oceânica.
+- Uso: complementar as previsões marinhas com medidas meteorológicas para a mesma praia e rodada.
 - Documentação: <https://open-meteo.com/en/docs>
 
 | Chave da API | Coluna em `tratado_previsao_maritima` | Unidade | Observação |
