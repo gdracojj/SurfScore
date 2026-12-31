@@ -100,7 +100,7 @@ erDiagram
 | `finalizada_em` | `DATETIME(3)` | Sim | UTC; não pode anteceder o início |
 | `estado` | `VARCHAR(30)` | Não | Estado geral, controlado pela aplicação |
 | `estado_fonte_maritima` | `VARCHAR(30)` | Não | Estado da API Marinha |
-| `estado_fonte_meteorologica` | `VARCHAR(30)` | Sim | Estado da API Meteorológica; nulo antes da etapa 06 |
+| `estado_fonte_meteorologica` | `VARCHAR(30)` | Sim | Estado da API Meteorológica; pode ser nulo em execuções anteriores à integração ou enquanto ainda não definido |
 | `quantidade_registros_recebidos` | `INT UNSIGNED` | Não | Padrão zero |
 | `mensagem_erro` | `TEXT` | Sim | Erro geral, quando houver |
 | `parametros_requisicao` | `JSON` | Não | Parâmetros agrupados por fonte |
@@ -172,12 +172,12 @@ As colunas meteorológicas ficam nulas até a integração da API Meteorológica
 - Restrições `CHECK`: latitude e longitude dentro dos intervalos geográficos, término nulo ou posterior ao início, status HTTP entre 100 e 599 e medidas físicas não negativas.
 - As restrições físicas não definem qualidade de surfe nem limites do Surf Score.
 
-## Expansão meteorológica
+## Integração meteorológica
 
-O estado meteorológico da fonte já cabe em `bruto_execucao_coleta`. Respostas originais ficam em `bruto_resposta_meteorologica`, com o mesmo contrato de proveniência, tentativas, status HTTP e idempotência de `bruto_resposta_maritima`; as medidas meteorológicas serão alinhadas ao ponto, horário previsto e UUID na tabela tratada.
+O estado meteorológico da fonte fica em `bruto_execucao_coleta`. Respostas originais são persistidas em `bruto_resposta_meteorologica`, com o mesmo contrato de proveniência, tentativas, status HTTP e idempotência de `bruto_resposta_maritima`. As medidas meteorológicas são alinhadas ao ponto, horário previsto e UUID na tabela tratada; continuam anuláveis quando não estão disponíveis.
 
 ## Filtros por camada
 
 - **Bruta:** selecionar pontos ativos para coleta, mas preservar respostas válidas e falhas sem filtro por qualidade. Não sobrescrever execuções anteriores.
 - **Tratada:** expandir séries horárias válidas, converter horários e unidades, manter ausências como `NULL` e registrar inconsistências. Não descartar horários por falta de variáveis secundárias.
-- **Analítica:** agregar por ponto, horário e UUID, mantendo versões históricas. Filtros de ponto e período são parâmetros. Não calcular ou classificar Surf Score até aprovação dos pesos e limites.
+- **Analítica:** os módulos atuais calculam por ponto, horário e UUID em memória, mantendo versões de entrada históricas. Filtros de ponto e período são parâmetros. Pesos e limites aprovados estão documentados; validação prática continua pendente e não há tabela analítica persistida.

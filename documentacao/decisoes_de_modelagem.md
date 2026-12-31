@@ -8,7 +8,7 @@ O esquema físico aprovado está descrito no [modelo relacional](modelo_relacion
 - Camadas lógicas identificadas por prefixos em português: `bruto_`, `tratado_` e `analitico_`.
 - Variáveis marinhas sem coluna tipada própria na coluna `variaveis_adicionais` do tipo MySQL `JSON` em `tratado_previsao_maritima`.
 - Variáveis meteorológicas em colunas tipadas na mesma tabela tratada: `velocidade_vento_10m_kmh`, `direcao_vento_10m_graus`, `rajadas_vento_10m_kmh`, `temperatura_2m_c` e `precipitacao_mm`.
-- Colunas meteorológicas ficam anuláveis até a integração da API Meteorológica, prevista para a etapa 06.
+- Colunas meteorológicas são anuláveis para representar ausência de resposta ou de horário correspondente; a API Meteorológica já está integrada.
 - Uma UUID por rodada do pipeline, compartilhada pelas chamadas às APIs Marinha e Meteorológica; o estado e os erros de cada fonte precisam ser registrados separadamente.
 - MySQL 8.0.16 ou superior para garantir que as restrições `CHECK` sejam aplicadas pelo banco.
 - Nomes internos em português, `snake_case` e sem acentos. Nomes de variáveis e payloads originais das APIs ficam em inglês para preservar compatibilidade e proveniência.
@@ -50,9 +50,12 @@ Grão de `tratado_previsao_maritima`: uma praia, um horário previsto e uma exec
 
 - Agregar por praia, horário e execução para preservar versões de previsão. Agregações diárias e semanais também mantêm o identificador da execução, salvo quando uma consulta declara explicitamente outra seleção.
 - Filtros de praia e intervalo de datas são parâmetros de consulta, não exclusões permanentes.
-- Não aplicar limites de Surf Score antes de aprovar pesos, limites e regra para variáveis ausentes. Até lá, publicar cobertura e medidas sem classificá-las como nota de surfe.
+- O Surf Score aprovado usa escala 0–10, pesos, faixas e regra de ausência descritos em `proposta_surf_score.md`; a aprovação não substitui validação prática.
 - Uma consulta de condição atual deve identificar explicitamente a execução selecionada; o histórico completo continua disponível.
 
-## Pendências antes de concluir a modelagem
+## Estado e pendências
 
-- Definir as tabelas de agregação da camada Analítica na etapa correspondente; pesos e limites do Surf Score aguardam aprovação.
+- A API meteorológica e suas colunas tratadas já estão implementadas; a nulidade representa dados indisponíveis, não uma etapa ainda não iniciada.
+- Pesos, faixas e regra de ausência do Surf Score foram aprovados e estão implementados nos módulos de análise.
+- A validação prática do Surf Score com observações locais continua pendente.
+- O desenho de tabelas analíticas detalhadas deve ser decidido quando a camada Analítica persistida for implementada. Atualmente, score, ranking, janelas e agregações são calculados em memória; não há tabela `analitico_`.

@@ -2,7 +2,7 @@
 
 ## Objetivo e saída
 
-O resultado final será uma nota de 0 a 10 por praia e horário previsto: 0 significa mar flat sem onda; 10 representa condição ideal para surfe conforme perfil e limites aprovados. A nota combina força geral das ondas, qualidade da ondulação e vento. É uma hipótese para revisão e não deve ser implementada antes da aprovação explícita dos pesos e limites.
+O resultado é uma nota de 0 a 10 por praia e horário previsto: 0 significa mar flat sem onda; 10 representa condição ideal para surfe conforme perfil e limites aprovados. A nota combina força geral das ondas, qualidade da ondulação e vento. Os parâmetros foram aprovados e implementados; a validação prática por praia continua pendente.
 
 ## Estrutura e pesos candidatos
 
