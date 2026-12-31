@@ -1,4 +1,7 @@
 -- Cadastra os pontos geográficos antes de persistir respostas com chaves estrangeiras.
+-- Define UTF-8 completo na conexão para gravar acentos corretamente no MySQL.
+SET NAMES utf8mb4;
+
 INSERT INTO tratado_dimensao_ponto (
     id_ponto, nome_ponto, municipio, latitude, longitude, orientacao_costa, ativo
 )

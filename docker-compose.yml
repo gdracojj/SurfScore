@@ -42,6 +42,7 @@ services:
       - ./banco/migracoes/005_integridade_respostas_meteorologicas.sql:/docker-entrypoint-initdb.d/105_integridade_respostas_meteorologicas.sql:ro
       - ./banco/migracoes/006_restringir_privilegios_aplicacao.sql:/docker-entrypoint-initdb.d/106_restringir_privilegios_aplicacao.sql:ro
       - ./banco/definicoes/007_cadastrar_pontos.sql:/docker-entrypoint-initdb.d/110_cadastrar_pontos.sql:ro
+      - ./banco/migracoes/008_corrigir_codificacao_nomes_praias.sql:/docker-entrypoint-initdb.d/111_corrigir_codificacao_nomes_praias.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 10s
